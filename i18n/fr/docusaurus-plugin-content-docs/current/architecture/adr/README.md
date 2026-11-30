@@ -57,6 +57,7 @@ Ce répertoire contient les décisions architecturales structurantes de la Plate
 | [056](./adr-056-fapi-2-architecture.md) | Architecture de Sécurité FAPI 2.0 | ✅ |
 | [074](./adr-074-tenant-model.md) | Modèle de Tenant — Un Realm, Groupes de Tenant, Claim `tenant_id` | ✅ |
 | [075](./adr-075-secrets-backend-openbao.md) | Socle de Secrets — OpenBao via l'API Vault | ✅ |
+| [077](https://github.com/stoa-platform/stoa/pull/3282) | Sécurité au niveau des lignes Postgres pour l'isolation des tenants (proposée, réservée — stoa#3282) | 📋 |
 
 ### MCP & Gateway IA
 

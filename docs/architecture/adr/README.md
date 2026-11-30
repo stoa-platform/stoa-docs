@@ -57,6 +57,7 @@ This directory contains architectural decisions for STOA Platform.
 | [056](./adr-056-fapi-2-architecture.md) | FAPI 2.0 Security Architecture | ✅ |
 | [074](./adr-074-tenant-model.md) | Tenant Model — One Realm, Tenant Groups, `tenant_id` Claim | ✅ |
 | [075](./adr-075-secrets-backend-openbao.md) | Secrets Backend — OpenBao Through the Vault API | ✅ |
+| [077](https://github.com/stoa-platform/stoa/pull/3282) | Postgres Row-Level Security for Tenant Isolation (Proposed, reserved — stoa#3282) | 📋 |
 
 ### MCP & AI Gateway
 
