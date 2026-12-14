@@ -12,13 +12,40 @@ keywords: [ADR, Envoy, data plane, xDS, STOA Link, STOA Gateway, MCP, ext_authz,
 The decision was taken on 2026-10-22, its structural choices were settled on 2026-10-23 and the record was accepted on 2026-10-25. Items marked **[To be confirmed]** are implementation details still open; they do not change the decision.
 :::
 
+> **Amendment — 2026-12-14 (temporary derogation to §9, decision of Christophe Aboulicam, 2026-12-14):** On 2026-12-14, Christophe Aboulicam decided to extend, temporarily, the functional development of the STOA Gateway (Rust). This is a time-limited derogation from Decision §9 ("Security fixes only"). It does not change the decision of this record: Envoy remains the target data plane.
+>
+> **Scope of the derogation.** Until the end date, the Rust gateway may receive functional changes only when they are **API or MCP** functions needed for one of the following:
+>
+> - the **API + MCP certification** targeted for the week of 2026-12-14;
+> - the **real acceptance run on the image digests** of a release. No release is promoted without a real acceptance run on its digests.
+>
+> Fixes of defects, security fixes and tests that serve these functions are included. The week's priority is to finish API/MCP, then to resume Inbound on a revised plan (milestones M2 and M3 to be redated). The commercial acceptance is separate from the certification: end-to-end acceptance report of the console-to-portal journey (CAB-3027).
+>
+> **Still frozen or unchanged.**
+>
+> - No new Rust gateway function outside API/MCP.
+> - Envoy remains the target data plane, including for Inbound; Inbound is not moved to the Rust gateway.
+> - The other decisions of this record (unmodified upstream Envoy, configuration only over xDS through STOA Link, STOA logic in external services, MCP module behind Envoy) are unchanged.
+> - §9 applies again, as written, when the derogation ends.
+>
+> **Proposed end date — PROPOSAL, to be validated by Christophe: 2026-12-31.** Rationale: the certification week ends on Sunday 2026-12-20; the margin covers the acceptance run on the digests and the separate commercial acceptance (CAB-3027, which follows the console and portal journeys), and ends on 2026-12-31, the T1 gate of the "STOA — An 1 · Open iPaaS" project. The current Inbound milestones are already past (M2 "POC Link Inbound": 2026-11-27, 71 %; M3 "Démo sponsor + archi sécu": 2026-12-11, 0 %) and are to be redated in the revised Inbound plan. If that plan sets dates that call for another end date, Christophe decides.
+>
+> **Exit and revision.** At the proposed end date, or earlier if Christophe decides so, the Rust gateway returns to §9 (security fixes only). Only Christophe Aboulicam can extend, shorten or end the derogation; any extension is recorded as a dated amendment to this record.
+>
+> **Consequences and risks.**
+>
+> - **Two data planes.** The Rust gateway keeps evolving while Envoy remains the target, so tests, images, documentation and operations cover both for longer.
+> - **Debt.** Functional changes to the Rust gateway add behaviour that must later be carried over to Envoy and its external services, or dropped.
+> - **Alignment with the Rust control plane rewrite.** Changes to the contract between the control plane and the Rust gateway made during the derogation must stay compatible with the Rust rewrite of the control plane and with the Envoy path served by STOA Link.
+> - **Releases.** The rule "no promotion without a real acceptance run on the digests" applies to every release during the derogation.
+
 ## Metadata
 
 | Field | Value |
 |-------|-------|
-| **Status** | ✅ Accepted |
+| **Status** | ✅ Accepted — temporary derogation to §9 (amendment of 2026-12-14, end date proposed) |
 | **Date** | 2026-10-22 |
-| **Updated** | 2026-10-23 — structural decisions integrated (where STOA logic runs, configuration delivery, editions, meaning of "Link", fate of ADR-024 and ADR-034); 2026-10-25 — accepted |
+| **Updated** | 2026-10-23 — structural decisions integrated (where STOA logic runs, configuration delivery, editions, meaning of "Link", fate of ADR-024 and ADR-034); 2026-10-25 — accepted; 2026-12-14 — amendment: temporary derogation to §9 (end date proposed) |
 | **Decision Makers** | Christophe Aboulicam |
 | **Supersedes** | [ADR-034](./adr-034-python-rust-migration.md), [ADR-058](./adr-058-pingora-integration.md) |
 | **Amends** | [ADR-024](./adr-024-gateway-unified-modes.md) (stays ✅ Accepted, "Amended by ADR-073 (2026-10-23)") |
@@ -281,6 +308,7 @@ Council review following [ADR-061](./adr-061-council-multi-stage-review.md), the
 | 2026-10-23 | Open questions answered: UAC → xDS translation in a dedicated control-plane component, Link serves versioned snapshots; ADR-024 stays Accepted, amended by ADR-073; Lua and Wasm excluded; MCP module and mTLS in Community; no direct call to `ext_authz` by third-party gateways for now | Architect |
 | 2026-10-23 | Policy placement: `ext_authz` adapter in front of the existing logic, policies in three tiers, consumer quotas in v1; explicit `ext_authz` failure behaviour (Decision §10) | Christophe Aboulicam |
 | 2026-10-25 | Renumbered ADR-073 (number 072 was already in use); record accepted | Christophe Aboulicam |
+| 2026-12-14 | Temporary derogation to §9: functional development of the Rust gateway extended, limited to API/MCP functions for the certification and the acceptance run on digests; end date proposed, to be validated | Christophe Aboulicam |
 
 ADR numbers 069 to 072 are reserved.
 
