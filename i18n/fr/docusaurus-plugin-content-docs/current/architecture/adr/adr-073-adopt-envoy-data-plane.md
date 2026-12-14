@@ -12,13 +12,40 @@ keywords: [ADR, Envoy, plan de données, xDS, STOA Link, STOA Gateway, MCP, ext_
 La décision a été prise le 2026-10-22, ses choix structurants ont été tranchés le 2026-10-23 et l'enregistrement a été accepté le 2026-10-25. Les points marqués **[À confirmer]** sont des détails de mise en œuvre encore ouverts ; ils ne changent pas la décision.
 :::
 
+> **Amendement — 2026-12-14 (dérogation temporaire au §9, décision de Christophe Aboulicam du 2026-12-14) :** Le 2026-12-14, Christophe Aboulicam a décidé de prolonger temporairement le développement fonctionnel de la STOA Gateway (Rust). Il s'agit d'une dérogation limitée dans le temps à la Décision §9 (« Correctifs de sécurité uniquement »). Elle ne change pas la décision de cet enregistrement : Envoy reste le plan de données cible.
+>
+> **Périmètre de la dérogation.** Jusqu'à la date de fin, la passerelle Rust ne peut recevoir de changements fonctionnels que s'il s'agit de fonctions **API ou MCP** nécessaires à l'un des points suivants :
+>
+> - la **certification API + MCP** visée pour la semaine du 2026-12-14 ;
+> - la **recette réelle sur les digests d'images** d'une release. Aucune release n'est promue sans recette réelle sur ses digests.
+>
+> Les corrections de défauts, les correctifs de sécurité et les tests qui servent ces fonctions sont inclus. La priorité de la semaine est de finir API/MCP, puis de reprendre Inbound sur un plan révisé (jalons M2 et M3 à redater). La recette commerciale est distincte de la certification : rapport d'acceptation de bout en bout du parcours console-portail (CAB-3027).
+>
+> **Ce qui reste gelé ou inchangé.**
+>
+> - Aucune nouvelle fonction de la passerelle Rust hors API/MCP.
+> - Envoy reste le plan de données cible, y compris pour Inbound ; Inbound n'est pas transféré sur la passerelle Rust.
+> - Les autres décisions de cet enregistrement (Envoy amont non modifié, configuration uniquement par xDS via STOA Link, logique STOA dans des services externes, module MCP derrière Envoy) sont inchangées.
+> - Le §9 s'applique de nouveau, tel qu'écrit, à la fin de la dérogation.
+>
+> **Date de fin — décidée par Christophe Aboulicam (CEO) le 2026-12-14 : 2026-12-20.** Justification : la dérogation couvre uniquement les correctifs et fonctions API/MCP nécessaires à la certification et à la recette sur les digests ; elle prend fin le 2026-12-20, date au-delà de laquelle tout nouveau développement fonctionnel de la Gateway Rust exige un nouvel ADR. Les jalons Inbound actuels sont déjà dépassés (M2 « POC Link Inbound » : 2026-11-27, 71 % ; M3 « Démo sponsor + archi sécu » : 2026-12-11, 0 %) et doivent être redatés dans le plan Inbound révisé.
+>
+> **Sortie et révision.** À la date de fin décidée par le CEO le 2026-12-14, ou plus tôt si Christophe le décide, la passerelle Rust revient au §9 (correctifs de sécurité uniquement). Seul Christophe Aboulicam peut prolonger, raccourcir ou terminer la dérogation ; toute prolongation est consignée dans un amendement daté de cet enregistrement.
+>
+> **Conséquences et risques.**
+>
+> - **Deux plans de données.** La passerelle Rust continue d'évoluer alors qu'Envoy reste la cible : tests, images, documentation et exploitation couvrent les deux plus longtemps.
+> - **Dette.** Les changements fonctionnels de la passerelle Rust ajoutent des comportements qu'il faudra ensuite reporter sur Envoy et ses services externes, ou abandonner.
+> - **Alignement avec la réécriture Rust du plan de contrôle.** Les changements du contrat entre le plan de contrôle et la passerelle Rust faits pendant la dérogation doivent rester compatibles avec la réécriture Rust du plan de contrôle et avec le chemin Envoy servi par STOA Link.
+> - **Releases.** La règle « aucune promotion sans recette réelle sur les digests » s'applique à chaque release pendant la dérogation.
+
 ## Métadonnées
 
 | Champ | Valeur |
 |-------|--------|
-| **Statut** | ✅ Acceptée |
+| **Statut** | ✅ Acceptée — dérogation temporaire au §9 (amendement du 2026-12-14, date de fin décidée par le CEO le 2026-12-14) |
 | **Date** | 2026-10-22 |
-| **Mise à jour** | 2026-10-23 — décisions structurantes intégrées (lieu d'exécution de la logique STOA, acheminement de la configuration, éditions, sens de « Link », sort des ADR-024 et ADR-034) ; 2026-10-25 — acceptée |
+| **Mise à jour** | 2026-10-23 — décisions structurantes intégrées (lieu d'exécution de la logique STOA, acheminement de la configuration, éditions, sens de « Link », sort des ADR-024 et ADR-034) ; 2026-10-25 — acceptée ; 2026-12-14 — amendement : dérogation temporaire au §9 (date de fin décidée par le CEO le 2026-12-14) |
 | **Décideurs** | Christophe Aboulicam |
 | **Remplace** | [ADR-034](./adr-034-python-rust-migration.md), [ADR-058](./adr-058-pingora-integration.md) |
 | **Amende** | [ADR-024](./adr-024-gateway-unified-modes.md) (reste ✅ Acceptée, « Amended by ADR-073 (2026-10-23) ») |
@@ -281,6 +308,7 @@ Relecture en Council selon l'ADR-061, puis approbation par le décideur. Pas enc
 | 2026-10-23 | Réponses aux questions ouvertes : traduction UAC → xDS dans un composant dédié du plan de contrôle, Link sert des instantanés versionnés ; ADR-024 reste acceptée, amendée par l'ADR-073 ; Lua et Wasm exclus ; module MCP et mTLS en Community ; pas d'appel direct à `ext_authz` par une passerelle tierce pour l'instant | Architecte |
 | 2026-10-23 | Placement des politiques : adaptateur `ext_authz` devant la logique existante, politiques en trois niveaux, quotas consommateur en v1 ; comportement explicite en cas de panne d'`ext_authz` (Décision §10) | Christophe Aboulicam |
 | 2026-10-25 | Renumérotée ADR-073 (le numéro 072 était déjà utilisé) ; enregistrement accepté | Christophe Aboulicam |
+| 2026-12-14 | Dérogation temporaire au §9 : développement fonctionnel de la passerelle Rust prolongé, limité aux fonctions API/MCP nécessaires à la certification et à la recette sur les digests ; date de fin 2026-12-20 décidée par le CEO le 2026-12-14 | Christophe Aboulicam |
 
 Les numéros d'ADR 069 à 072 sont réservés.
 
