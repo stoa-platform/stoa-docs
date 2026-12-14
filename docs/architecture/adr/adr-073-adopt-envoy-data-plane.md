@@ -28,9 +28,9 @@ The decision was taken on 2026-10-22, its structural choices were settled on 202
 > - The other decisions of this record (unmodified upstream Envoy, configuration only over xDS through STOA Link, STOA logic in external services, MCP module behind Envoy) are unchanged.
 > - §9 applies again, as written, when the derogation ends.
 >
-> **End date — decided by Christophe Aboulicam (CEO) on 2026-12-14: 2026-12-20.** Rationale: the certification week ends on Sunday 2026-12-20; the margin covers the acceptance run on the digests and the separate commercial acceptance (CAB-3027, which follows the console and portal journeys), and ends on 2026-12-31, the T1 gate of the "STOA — An 1 · Open iPaaS" project. The current Inbound milestones are already past (M2 "POC Link Inbound": 2026-11-27, 71 %; M3 "Démo sponsor + archi sécu": 2026-12-11, 0 %) and are to be redated in the revised Inbound plan. If that plan sets dates that call for another end date, Christophe decides.
+> **End date — decided by Christophe Aboulicam (CEO) on 2026-12-14: 2026-12-20.** Rationale: the certification week ends on Sunday 2026-12-20; the margin covers the acceptance run on the digests and the separate commercial acceptance (CAB-3027, which follows the console and portal journeys), and ends on 2026-12-20, the T1 gate of the "STOA — An 1 · Open iPaaS" project. The current Inbound milestones are already past (M2 "POC Link Inbound": 2026-11-27, 71 %; M3 "Démo sponsor + archi sécu": 2026-12-11, 0 %) and are to be redated in the revised Inbound plan. If that plan sets dates that call for another end date, Christophe decides.
 >
-> **Exit and revision.** At the proposed end date, or earlier if Christophe decides so, the Rust gateway returns to §9 (security fixes only). Only Christophe Aboulicam can extend, shorten or end the derogation; any extension is recorded as a dated amendment to this record.
+> **Exit and revision.** At the end date decided by the CEO on 2026-12-14, or earlier if Christophe decides so, the Rust gateway returns to §9 (security fixes only). Only Christophe Aboulicam can extend, shorten or end the derogation; any extension is recorded as a dated amendment to this record.
 >
 > **Consequences and risks.**
 >
@@ -43,9 +43,9 @@ The decision was taken on 2026-10-22, its structural choices were settled on 202
 
 | Field | Value |
 |-------|-------|
-| **Status** | ✅ Accepted — temporary derogation to §9 (amendment of 2026-12-14, end date proposed) |
+| **Status** | ✅ Accepted — temporary derogation to §9 (amendment of 2026-12-14, end date decided by the CEO on 2026-12-14) |
 | **Date** | 2026-10-22 |
-| **Updated** | 2026-10-23 — structural decisions integrated (where STOA logic runs, configuration delivery, editions, meaning of "Link", fate of ADR-024 and ADR-034); 2026-10-25 — accepted; 2026-12-14 — amendment: temporary derogation to §9 (end date proposed) |
+| **Updated** | 2026-10-23 — structural decisions integrated (where STOA logic runs, configuration delivery, editions, meaning of "Link", fate of ADR-024 and ADR-034); 2026-10-25 — accepted; 2026-12-14 — amendment: temporary derogation to §9 (end date decided by the CEO on 2026-12-14) |
 | **Decision Makers** | Christophe Aboulicam |
 | **Supersedes** | [ADR-034](./adr-034-python-rust-migration.md), [ADR-058](./adr-058-pingora-integration.md) |
 | **Amends** | [ADR-024](./adr-024-gateway-unified-modes.md) (stays ✅ Accepted, "Amended by ADR-073 (2026-10-23)") |
@@ -308,7 +308,7 @@ Council review following [ADR-061](./adr-061-council-multi-stage-review.md), the
 | 2026-10-23 | Open questions answered: UAC → xDS translation in a dedicated control-plane component, Link serves versioned snapshots; ADR-024 stays Accepted, amended by ADR-073; Lua and Wasm excluded; MCP module and mTLS in Community; no direct call to `ext_authz` by third-party gateways for now | Architect |
 | 2026-10-23 | Policy placement: `ext_authz` adapter in front of the existing logic, policies in three tiers, consumer quotas in v1; explicit `ext_authz` failure behaviour (Decision §10) | Christophe Aboulicam |
 | 2026-10-25 | Renumbered ADR-073 (number 072 was already in use); record accepted | Christophe Aboulicam |
-| 2026-12-14 | Temporary derogation to §9: functional development of the Rust gateway extended, limited to API/MCP functions for the certification and the acceptance run on digests; end date proposed, to be validated | Christophe Aboulicam |
+| 2026-12-14 | Temporary derogation to §9: functional development of the Rust gateway extended, limited to API/MCP functions for the certification and the acceptance run on digests; end date 2026-12-20 decided by the CEO on 2026-12-14 | Christophe Aboulicam |
 
 ADR numbers 069 to 072 are reserved.
 

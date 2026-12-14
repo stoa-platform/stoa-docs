@@ -28,9 +28,9 @@ La décision a été prise le 2026-10-22, ses choix structurants ont été tranc
 > - Les autres décisions de cet enregistrement (Envoy amont non modifié, configuration uniquement par xDS via STOA Link, logique STOA dans des services externes, module MCP derrière Envoy) sont inchangées.
 > - Le §9 s'applique de nouveau, tel qu'écrit, à la fin de la dérogation.
 >
-> **Date de fin — décidée par Christophe Aboulicam (CEO) le 2026-12-14 : 2026-12-20.** Justification : la semaine de certification se termine le dimanche 2026-12-20 ; la marge couvre la recette sur les digests et la recette commerciale séparée (CAB-3027, qui suit les parcours console et portail), et se termine le 2026-12-31, porte T1 du projet « STOA — An 1 · Open iPaaS ». Les jalons Inbound actuels sont déjà dépassés (M2 « POC Link Inbound » : 2026-11-27, 71 % ; M3 « Démo sponsor + archi sécu » : 2026-12-11, 0 %) et doivent être redatés dans le plan Inbound révisé. Si ce plan fixe des dates qui appellent une autre date de fin, Christophe décide.
+> **Date de fin — décidée par Christophe Aboulicam (CEO) le 2026-12-14 : 2026-12-20.** Justification : la semaine de certification se termine le dimanche 2026-12-20 ; la marge couvre la recette sur les digests et la recette commerciale séparée (CAB-3027, qui suit les parcours console et portail), et se termine le 2026-12-20, porte T1 du projet « STOA — An 1 · Open iPaaS ». Les jalons Inbound actuels sont déjà dépassés (M2 « POC Link Inbound » : 2026-11-27, 71 % ; M3 « Démo sponsor + archi sécu » : 2026-12-11, 0 %) et doivent être redatés dans le plan Inbound révisé. Si ce plan fixe des dates qui appellent une autre date de fin, Christophe décide.
 >
-> **Sortie et révision.** À la date de fin proposée, ou plus tôt si Christophe le décide, la passerelle Rust revient au §9 (correctifs de sécurité uniquement). Seul Christophe Aboulicam peut prolonger, raccourcir ou terminer la dérogation ; toute prolongation est consignée dans un amendement daté de cet enregistrement.
+> **Sortie et révision.** À la date de fin décidée par le CEO le 2026-12-14, ou plus tôt si Christophe le décide, la passerelle Rust revient au §9 (correctifs de sécurité uniquement). Seul Christophe Aboulicam peut prolonger, raccourcir ou terminer la dérogation ; toute prolongation est consignée dans un amendement daté de cet enregistrement.
 >
 > **Conséquences et risques.**
 >
@@ -43,9 +43,9 @@ La décision a été prise le 2026-10-22, ses choix structurants ont été tranc
 
 | Champ | Valeur |
 |-------|--------|
-| **Statut** | ✅ Acceptée — dérogation temporaire au §9 (amendement du 2026-12-14, date de fin proposée) |
+| **Statut** | ✅ Acceptée — dérogation temporaire au §9 (amendement du 2026-12-14, date de fin décidée par le CEO le 2026-12-14) |
 | **Date** | 2026-10-22 |
-| **Mise à jour** | 2026-10-23 — décisions structurantes intégrées (lieu d'exécution de la logique STOA, acheminement de la configuration, éditions, sens de « Link », sort des ADR-024 et ADR-034) ; 2026-10-25 — acceptée ; 2026-12-14 — amendement : dérogation temporaire au §9 (date de fin proposée) |
+| **Mise à jour** | 2026-10-23 — décisions structurantes intégrées (lieu d'exécution de la logique STOA, acheminement de la configuration, éditions, sens de « Link », sort des ADR-024 et ADR-034) ; 2026-10-25 — acceptée ; 2026-12-14 — amendement : dérogation temporaire au §9 (date de fin décidée par le CEO le 2026-12-14) |
 | **Décideurs** | Christophe Aboulicam |
 | **Remplace** | [ADR-034](./adr-034-python-rust-migration.md), [ADR-058](./adr-058-pingora-integration.md) |
 | **Amende** | [ADR-024](./adr-024-gateway-unified-modes.md) (reste ✅ Acceptée, « Amended by ADR-073 (2026-10-23) ») |
@@ -308,7 +308,7 @@ Relecture en Council selon l'ADR-061, puis approbation par le décideur. Pas enc
 | 2026-10-23 | Réponses aux questions ouvertes : traduction UAC → xDS dans un composant dédié du plan de contrôle, Link sert des instantanés versionnés ; ADR-024 reste acceptée, amendée par l'ADR-073 ; Lua et Wasm exclus ; module MCP et mTLS en Community ; pas d'appel direct à `ext_authz` par une passerelle tierce pour l'instant | Architecte |
 | 2026-10-23 | Placement des politiques : adaptateur `ext_authz` devant la logique existante, politiques en trois niveaux, quotas consommateur en v1 ; comportement explicite en cas de panne d'`ext_authz` (Décision §10) | Christophe Aboulicam |
 | 2026-10-25 | Renumérotée ADR-073 (le numéro 072 était déjà utilisé) ; enregistrement accepté | Christophe Aboulicam |
-| 2026-12-14 | Dérogation temporaire au §9 : développement fonctionnel de la passerelle Rust prolongé, limité aux fonctions API/MCP nécessaires à la certification et à la recette sur les digests ; date de fin proposée, à valider | Christophe Aboulicam |
+| 2026-12-14 | Dérogation temporaire au §9 : développement fonctionnel de la passerelle Rust prolongé, limité aux fonctions API/MCP nécessaires à la certification et à la recette sur les digests ; date de fin 2026-12-20 décidée par le CEO le 2026-12-14 | Christophe Aboulicam |
 
 Les numéros d'ADR 069 à 072 sont réservés.
 
