@@ -32,10 +32,10 @@ ${STOA_API_URL}/v1
 
 :::tip Configure your environment
 ```bash
-export STOA_API_URL="https://api.gostoa.dev"   # Replace with your domain
-export STOA_AUTH_URL="https://auth.gostoa.dev"  # Keycloak OIDC provider
+export STOA_API_URL="http://localhost:8000"   # Control Plane API (local stack)
+export STOA_AUTH_URL="http://localhost:8080"  # Keycloak OIDC provider (local stack)
 ```
-Self-hosted? Replace `gostoa.dev` with your domain.
+On your own deployment, use the public URLs of your Control Plane API and Keycloak (for example `https://api.example.com` and `https://auth.example.com`).
 :::
 
 ## Authentication

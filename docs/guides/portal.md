@@ -13,7 +13,7 @@ The Developer Portal is the **API consumer's** interface. Developers use it to d
 The Portal follows the **Stripe Model**: Portal = Consumer ONLY (Discover & Use). Provider and admin features (API publishing, webhooks, credential mappings, contracts) are managed in the [Console](/docs/guides/console).
 :::
 
-**URL**: [portal.gostoa.dev](https://portal.gostoa.dev)
+**URL**: the Developer Portal of your own STOA deployment (for example `https://portal.example.com`, or `http://localhost:3002` with the Docker Compose stack in `deploy/docker-compose`).
 
 ## Getting Started
 

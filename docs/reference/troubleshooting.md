@@ -81,13 +81,13 @@ alembic stamp head  # Reset to current state (use cautiously)
 The examples below use environment variables. Set them for your STOA instance:
 
 ```bash
-export STOA_API_URL="https://api.gostoa.dev"       # Replace with your domain
-export STOA_AUTH_URL="https://auth.gostoa.dev"      # Keycloak OIDC provider
-export STOA_GATEWAY_URL="https://mcp.gostoa.dev"    # MCP Gateway endpoint
-export STOA_CONSOLE_URL="https://console.gostoa.dev"
+export STOA_API_URL="https://api.example.com"       # Control Plane API
+export STOA_AUTH_URL="https://auth.example.com"      # Keycloak OIDC provider
+export STOA_GATEWAY_URL="https://mcp.example.com"    # MCP Gateway endpoint
+export STOA_CONSOLE_URL="https://console.example.com"
 ```
 
-Self-hosted? Replace `gostoa.dev` with your domain.
+Replace `example.com` with the domain of your own STOA deployment. For a local stack, use `http://localhost:...` URLs instead.
 :::
 
 ### 401 Unauthorized on All Requests
