@@ -24,23 +24,24 @@ By the end of this tutorial:
 
 ## Prerequisites
 
-- A STOA instance (cloud or [self-hosted](/docs/deployment/hybrid))
+- A [self-hosted](/docs/deployment/hybrid) STOA instance
 - A REST API with an OpenAPI spec (or we'll create a simple one)
 
 ## Step 1: Register Your API
 
-Log into the [Console](https://console.gostoa.dev) and navigate to **APIs > Create API**.
+Log into the Console of your STOA instance (`http://localhost:3000` with the Docker Compose stack in `deploy/docker-compose`) and navigate to **APIs > Create API**.
 
 ```bash
 # Or via the CLI:
-curl -X POST ${STOA_API_URL}/v1/apis \
+curl -X POST ${STOA_API_URL}/v1/tenants/${TENANT_ID}/apis \
   -H "Authorization: Bearer $TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
     "name": "weather-api",
+    "display_name": "Weather API",
     "description": "Get weather forecasts by city",
     "version": "1.0.0",
-    "spec_url": "https://api.example.com/openapi.json"
+    "backend_url": "https://api.example.com"
   }'
 ```
 

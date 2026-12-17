@@ -480,7 +480,7 @@ stoactl config set-context <name> --server <url> --tenant <tenant>
 
 ```bash
 stoactl config set-context prod --server ${STOA_API_URL} --tenant acme
-stoactl config set-context local --server http://localhost:8080 --tenant default
+stoactl config set-context local --server http://localhost:8000 --tenant default
 ```
 
 ### `stoactl config use-context`

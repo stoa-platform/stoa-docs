@@ -16,8 +16,8 @@ import EnvSetup from '@site/docs/_partials/_env-setup.mdx';
 
 Deploy your first MCP tool and invoke it from an AI agent — in 5 minutes.
 
-:::tip No cluster? Use the hosted cloud instead
-This guide covers the **self-hosted path** using kubectl and CRDs. If you just want to connect Claude to STOA's hosted cloud without any infrastructure, see [MCP for Developers](/docs/guides/mcp-developer-guide).
+:::tip Connecting an AI client
+This guide covers the **self-hosted path** using kubectl and CRDs. To connect Claude, Python or TypeScript clients to your own STOA MCP Gateway, see [MCP for Developers](/docs/guides/mcp-developer-guide).
 :::
 
 ## Prerequisites
@@ -94,9 +94,8 @@ Annotations help AI agents make safe decisions:
 ### Option A: REST API
 
 ```bash
-curl -s -X POST "${STOA_GATEWAY_URL}/mcp/v1/tools" \
-  -H "Authorization: Bearer ${TOKEN}" \
-  -H "Content-Type: application/json" | jq '.tools[].name'
+curl -s "${STOA_GATEWAY_URL}/mcp/v1/tools" \
+  -H "Authorization: Bearer ${TOKEN}" | jq '.tools[].name'
 ```
 
 ### Option B: MCP Protocol (JSON-RPC)

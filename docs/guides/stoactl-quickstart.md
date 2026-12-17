@@ -143,6 +143,7 @@ metadata:
     generated-by: stoactl-bridge
 spec:
   displayName: List all items
+  description: List all items
   endpoint: http://echo:8888/items
   method: GET
   inputSchema:
@@ -156,6 +157,10 @@ spec:
   enabled: true
 ```
 
+:::note Fields outside the Tool CRD schema
+`stoactl bridge` also emits `timeout` and `enabled`. The current `tools.gostoa.dev` CRD schema does not declare these two fields, so the Kubernetes API server drops them when the manifest is applied to a cluster. The required fields are `displayName`, `description`, `endpoint`, `method` and `inputSchema`.
+:::
+
 ## Step 4: Register Tools with the Gateway
 
 Apply each generated tool to the running gateway:
@@ -167,21 +172,23 @@ for f in tools/*.yaml; do stoactl apply -f "$f"; done
 Verify tools are registered:
 
 ```bash
-stoactl get tools
+stoactl mcp list-tools
 ```
 
 ## Step 5: Test via MCP
 
-Call the gateway's MCP endpoint to list available tools:
+Call the gateway's MCP endpoint to list available tools. These routes require a bearer token: export a valid access token as `TOKEN` first.
 
 ```bash
-curl -s http://localhost:8080/mcp/v1/tools | jq .
+curl -s http://localhost:8080/mcp/v1/tools \
+  -H "Authorization: Bearer ${TOKEN}" | jq .
 ```
 
 Invoke a tool:
 
 ```bash
 curl -s http://localhost:8080/mcp/v1/tools/invoke \
+  -H "Authorization: Bearer ${TOKEN}" \
   -H "Content-Type: application/json" \
   -d '{"name": "list-items", "arguments": {"limit": 5}}' | jq .
 ```
