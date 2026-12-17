@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Migration from Legacy
-description: "Explore migration guides from legacy API management platforms like webMethods, Kong, and Apigee to STOA."
+description: "Explore migration guides from legacy API management platforms like webMethods, Kong, Apigee, Gravitee, and Envoy to STOA."
 keywords: [migration, API gateway, legacy, STOA, alternative, API management]
 ---
 
@@ -45,8 +45,10 @@ flowchart TB
 |----------|-----------------|------------|----------|
 | [IBM webMethods / DataPower](/docs/guides/migration/ibm-webmethods) | Available | Medium | 4-8 weeks |
 | [Oracle OAM / API Platform](/docs/guides/migration/oracle-oam) | Available | Medium | 4-8 weeks |
-| Kong OSS / Enterprise | Coming Soon | Low | 2-4 weeks |
-| Google Apigee | Coming Soon | Medium | 4-6 weeks |
+| [Kong OSS / Enterprise](/docs/guides/migration/kong) | Available | Low | 2-4 weeks |
+| [Google Apigee](/docs/guides/migration/apigee) | Available (no native adapter) | Medium | 4-6 weeks |
+| [Gravitee APIM](/docs/guides/migration/gravitee) | Available | Varies | Varies |
+| [Envoy Proxy](/docs/guides/migration/envoy) | Available | Varies | Varies |
 | AWS API Gateway | Planned | Low | 2-4 weeks |
 | Azure API Management | Planned | Medium | 4-6 weeks |
 
@@ -166,7 +168,9 @@ Choose your source platform guide:
 
 - [IBM webMethods / DataPower](/docs/guides/migration/ibm-webmethods) — Software AG gateway migration
 - [Oracle OAM / API Platform](/docs/guides/migration/oracle-oam) — Oracle stack migration
-- [Kong OSS / Enterprise](/docs/guides/migration/kong) — Kong to STOA (coming soon)
-- [Google Apigee](/docs/guides/migration/apigee) — Apigee migration (coming soon)
+- [Kong OSS / Enterprise](/docs/guides/migration/kong) — Kong to STOA
+- [Google Apigee](/docs/guides/migration/apigee) — Apigee to STOA (manual mapping, no native adapter)
+- [Gravitee APIM](/docs/guides/migration/gravitee) — Gravitee to STOA
+- [Envoy Proxy](/docs/guides/migration/envoy) — Envoy to STOA
 
 Or [contact us](mailto:contact@gostoa.dev) for a custom migration assessment.

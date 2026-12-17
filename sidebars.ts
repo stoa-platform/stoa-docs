@@ -77,6 +77,8 @@ const sidebars: SidebarsConfig = {
             'guides/migration/webmethods-sidecar',
             'guides/migration/kong',
             'guides/migration/apigee',
+            'guides/migration/gravitee',
+            'guides/migration/envoy',
             'guides/migration/oracle-oam',
           ],
         },
