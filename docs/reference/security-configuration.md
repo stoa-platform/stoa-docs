@@ -111,19 +111,31 @@ CORS_MAX_AGE=600
 
 ### Default Origins
 
+When `CORS_ORIGINS` is not set, the Control Plane API derives the allowed origins from `BASE_DOMAIN`:
+
 ```
-https://console.stoa.dev
-https://portal.stoa.dev
-https://console.gostoa.dev
-https://portal.gostoa.dev
+https://console.<BASE_DOMAIN>
+https://portal.<BASE_DOMAIN>
+https://staging-console.<BASE_DOMAIN>
+https://staging-portal.<BASE_DOMAIN>
+https://dev-console.<BASE_DOMAIN>
+https://dev-portal.<BASE_DOMAIN>
+http://localhost:3000
+http://localhost:3002
+http://localhost:5173
+http://console.stoa.local
+http://portal.stoa.local
+http://api.stoa.local
 ```
+
+With `ENVIRONMENT=production`, the `localhost` and `*.stoa.local` entries are removed. Set `CORS_ORIGINS` explicitly to override the whole list.
 
 ### Local Development
 
 For local development, add localhost origins:
 
 ```bash
-CORS_ORIGINS=https://console.stoa.dev,http://localhost:3000,http://localhost:5173
+CORS_ORIGINS=https://console.example.com,http://localhost:3000,http://localhost:5173
 ```
 
 ### Testing

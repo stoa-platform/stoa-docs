@@ -389,10 +389,10 @@ kubectl create job --from=cronjob/gateway-arena arena-test-$(date +%s) -n stoa-s
 
 ### Verification
 
-After adding a gateway, verify metrics appear in Pushgateway:
+After adding a gateway, verify metrics appear in your Pushgateway (set `PUSHGATEWAY_URL` to its URL, for example `http://localhost:9091`):
 
 ```bash
-curl -s https://pushgateway.gostoa.dev/metrics | grep 'gateway="my-gateway"'
+curl -s "${PUSHGATEWAY_URL}/metrics" | grep 'gateway="my-gateway"'
 ```
 
 ---
