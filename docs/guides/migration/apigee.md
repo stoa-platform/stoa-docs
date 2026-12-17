@@ -231,7 +231,11 @@ If you need anonymous access for a route that was public in Apigee, use the cont
 }
 ```
 
-That matters because REST routes without caller auth answer `401` unless the contract is explicitly `public: true`, or you globally relax behavior with `STOA_REST_DEFAULT_DENY=false`.
+That matters because REST routes without caller auth answer `401` unless the contract is explicitly `public: true`. Set `public: true` only on the contracts that must stay anonymous.
+
+:::danger Do not set STOA_REST_DEFAULT_DENY=false
+`STOA_REST_DEFAULT_DENY=false` removes the default deny for every REST route that has no declared caller auth, not only the route you are migrating. Do not use it to reproduce anonymous Apigee proxies. Declare `public: true` per contract instead.
+:::
 
 **Not yet supported / workaround: API-key-only parity**
 
@@ -546,7 +550,7 @@ The current code snapshot here does not enumerate allowed `transport` or `auth` 
 
 - **Assuming Apigee coexistence through `stoa-connect`.** There is no Apigee adapter in the current `stoa-connect` code, so plan a direct cutover.
 - **Forgetting the generated STOA route prefix.** STOA does not preserve a raw Apigee `BasePath`; it generates `/apis/{tenant_id}/{contract_name}{endpoint_path}`.
-- **Expecting anonymous routes to stay anonymous by default.** REST routes default to deny unless the contract is `public: true`, or you set `STOA_REST_DEFAULT_DENY=false`.
+- **Expecting anonymous routes to stay anonymous by default.** REST routes default to deny unless the contract is `public: true`. Do not set `STOA_REST_DEFAULT_DENY=false` as a shortcut: it opens every route without declared auth.
 - **Posting contracts without `STOA_ADMIN_API_TOKEN`.** Admin routes return `403` if the token is not configured.
 - **Treating `oauth2` in `inboundAuth` as an introspection policy.** In the current STOA code, these values all mean JWT bearer validation on generated REST routes.
 - **Expecting exact VerifyAPIKey parity.** The current STOA code does not show a route-level UAC API-key declaration.

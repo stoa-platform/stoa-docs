@@ -56,15 +56,17 @@ Because STOA ships a Gravitee adapter in `stoa-connect`, the safest path is **co
 Minimal `stoa-connect` environment for Gravitee coexistence:
 
 ```bash
-export STOA_CONTROL_PLANE_URL="https://api.example.com"
-export STOA_GATEWAY_API_KEY="$TOKEN"
+export STOA_CONTROL_PLANE_URL="https://api.example.com"   # HTTPS only: the gateway API key is sent to this URL
+export STOA_GATEWAY_API_KEY="$STOA_GATEWAY_API_KEY"
 export STOA_GATEWAY_TYPE="gravitee"
 export STOA_GATEWAY_ADMIN_URL="http://localhost:8083"
 export STOA_GATEWAY_ADMIN_USER="admin"
-export STOA_GATEWAY_ADMIN_PASSWORD="$TOKEN"
+export STOA_GATEWAY_ADMIN_PASSWORD="$GRAVITEE_ADMIN_PASSWORD"
 export STOA_INSTANCE_NAME="gravitee-prod-01"
 export STOA_ENVIRONMENT="prod"
 ```
+
+Set `STOA_GATEWAY_API_KEY` and `GRAVITEE_ADMIN_PASSWORD` from your secret store. Use two distinct secrets: the STOA gateway API key and the Gravitee admin password must never share a value.
 
 If you do **not** want coexistence, use a direct cutover: declare the contract on STOA, validate it, then switch traffic.
 
@@ -261,6 +263,8 @@ API key plan migration does not have a documented UAC contract equivalent in the
   "tenant_id": "demo",
   "classification": "H",
   "status": "published",
+  "inboundAuth": "jwt",
+  "inboundAuthAudience": "orders-api",
   "endpoints": [
     {
       "path": "/status",

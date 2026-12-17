@@ -79,7 +79,7 @@ Because a Kong adapter exists, the safest path is **coexistence via `stoa-connec
 A minimal Kong coexistence environment looks like this:
 
 ```bash
-export STOA_CONTROL_PLANE_URL="http://localhost:8000"
+export STOA_CONTROL_PLANE_URL="https://api.example.com"   # HTTPS only: the gateway API key is sent to this URL
 export STOA_GATEWAY_API_KEY="$GATEWAY_KEY"
 export STOA_GATEWAY_TYPE="kong"
 export STOA_GATEWAY_ADMIN_URL="http://127.0.0.1:8001"

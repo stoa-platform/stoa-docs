@@ -80,7 +80,7 @@ Example `stoa-connect` env block:
 
 ```bash
 export STOA_GATEWAY_TYPE="envoy"
-export STOA_CONTROL_PLANE_URL="http://example.com:8000"
+export STOA_CONTROL_PLANE_URL="https://api.example.com"   # HTTPS only: the gateway API key is sent to this URL
 export STOA_GATEWAY_API_KEY="$STOA_GATEWAY_API_KEY"
 export STOA_INSTANCE_NAME="envoy-edge-01"
 export STOA_ENVIRONMENT="staging"
