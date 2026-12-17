@@ -155,10 +155,11 @@ webmethods/
 # Start the STOA platform locally
 docker compose up -d
 
-# Run adapter health check
-curl ${STOA_API_URL}/v1/gateways
+# List registered gateways (admin token required)
+curl ${STOA_API_URL}/v1/admin/gateways \
+  -H "Authorization: Bearer $TOKEN"
 
 # Trigger a sync via the Control Plane API
-curl -X POST ${STOA_API_URL}/v1/deployments/{id}/sync \
+curl -X POST ${STOA_API_URL}/v1/admin/deployments/{deployment_id}/sync \
   -H "Authorization: Bearer $TOKEN"
 ```
