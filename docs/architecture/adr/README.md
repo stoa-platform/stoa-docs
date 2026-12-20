@@ -96,7 +96,7 @@ This directory contains architectural decisions for STOA Platform.
 | [036](./adr-036-gateway-auto-registration.md) | Gateway Auto-Registration — Zero-Config Onboarding | ✅ |
 | [037](./adr-037-deployment-modes-sovereign-first.md) | Deployment Modes — Sovereign First Strategy | ✅ |
 | [038](./adr-038-sidecar-deployment-strategies-vm.md) | Sidecar Deployment on VM Infrastructure | 📋 |
-| [057](./adr-057-product-lineup-gateway-link-connect.md) | Product Lineup — STOA Gateway, STOA Link, STOA Connect (Amended by ADR-073) | ✅ |
+| [057](./adr-057-product-lineup-gateway-link-connect.md) | Product Lineup — STOA Gateway, STOA Link, STOA Connect (Amended by ADR-073; amended 2026-12-20: Link = client agent, Connect retired as a product name) | ✅ |
 | [058](./adr-058-pingora-integration.md) | Pingora Integration — Embedded Connection Pool (Superseded by ADR-073) | 🔄 |
 | [070](./adr-070-gateway-fail-closed-posture.md) | Gateway Fail-Closed Posture | ✅ |
 | [073](./adr-073-adopt-envoy-data-plane.md) | Adopt Envoy as the STOA Data Plane | ✅ |

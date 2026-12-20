@@ -11,7 +11,7 @@ keywords: [monorepo, architecture, polyglot, Python, TypeScript, Rust, microserv
 
 | Field | Value |
 |-------|-------|
-| **Status** | Accepted — Amended by ADR-073 (2026-10-23) |
+| **Status** | Accepted — Amended by ADR-073 (2026-10-23); amended on 2026-12-20 (Link / Connect naming) |
 | **Date** | 2026-02-06 |
 | **Linear** | N/A (Foundational) |
 
@@ -28,6 +28,13 @@ keywords: [monorepo, architecture, polyglot, Python, TypeScript, Rust, microserv
 > - `stoa-link` and `stoa-connect` designate the **same agent**: STOA Link, installed on the customer site, binary `stoa-connect`. A sidecar is only one way to deploy Envoy, not a separate product. Product boundaries stay governed by ADR-057 as amended by ADR-073.
 > - The single SSE deployment path of ADR-059 and its `/api/v1/links/…` endpoints are unchanged; for Envoy targets, Link publishes the xDS resources.
 > - The monorepo decision itself (hybrid monorepo plus satellite repositories) is unchanged.
+
+> **Amendment — 2026-12-20 (Link / Connect naming, option O2: Link is the client agent):** This record follows the naming set by the [ADR-057 amendment of 2026-12-20](./adr-057-product-lineup-gateway-link-connect.md#current-lineup-2026-12-20):
+>
+> - **STOA Link** is the client-side agent: Go binary `stoa-connect`, built from `stoa-go/cmd/stoa-connect/`, which runs the local xDS server for Envoy. Where the notes above name `stoa-link` and `stoa-connect` separately, both mean this agent.
+> - **A sidecar is a deployment mode of Envoy** ([ADR-073 §8](./adr-073-adopt-envoy-data-plane.md)), not a separate product or a separate component of the repository structure.
+> - **"STOA Connect" is retired as a product name.** Directory, binary and command names that contain `connect` keep their names.
+> - **No API change.** API paths, including the `/api/v1/links/…` endpoints recorded in ADR-059, are unchanged.
 
 ## Context
 
@@ -84,6 +91,7 @@ stoa/
 ├── portal/                  # React 18 + TypeScript — Developer Portal
 ├── mcp-gateway/             # Python 3.11 — MCP Gateway (historical, retired)
 ├── stoa-gateway/            # Rust — Current STOA Gateway
+├── stoa-go/                 # Go — stoactl and STOA Link agent (binary stoa-connect)
 ├── cli/                     # Python — Internal CLI
 ├── e2e/                     # Playwright + BDD — E2E tests
 ├── landing-api/             # Python 3.12 — Landing page API

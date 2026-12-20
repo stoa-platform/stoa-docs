@@ -5,10 +5,10 @@ sidebar_position: 64
 
 # ADR-064: Controller framework — keep ad-hoc Python workers, defer kopf and Go
 
-- **Status**: Accepted — Amended by ADR-073 (2026-10-23)
+- **Status**: Accepted — Amended by ADR-073 (2026-10-23); amended on 2026-12-20 (Link / Connect naming)
 - **Date**: 2026-04-16
 - **Deciders**: Christophe, Claude Code
-- **Relates to**: ADR-057 (product lineup — stoactl, stoa-link, stoa-connect), ADR-059 (simplified deployment SSE), ADR-063 (SDD L1 + stoa-impact MCP), ADR-073 (Envoy data plane — amends this record)
+- **Relates to**: ADR-057 (product lineup — STOA Gateway, STOA Link; binary `stoa-connect`), ADR-059 (simplified deployment SSE), ADR-063 (SDD L1 + stoa-impact MCP), ADR-073 (Envoy data plane — amends this record)
 - **Parent ticket**: CAB-2053 Phase 7 (feature freeze + CLI-first stabilization)
 
 > **Clarification — 2026-04-24:** This framework decision does not re-enable deployment paths removed by ADR-059. The active deployment path remains the single SSE flow defined by ADR-059. Deprecated paths — direct Control Plane push, inline sync (`_try_inline_sync`), permanent polling deployment loops, and `SyncEngine`-based deployment — must remain retired unless a future ADR explicitly reverses ADR-059. Keeping ad-hoc Python workers as the reconciler pattern (this ADR) is about *how* workers are written; it does not revive *which* deployment paths are allowed.
@@ -19,6 +19,13 @@ sidebar_position: 64
 > - **Go re-evaluation trigger, recorded.** The local xDS server that serves Envoy its configuration lives in STOA Link, outside the CP API process — the slot this record already assigns to `stoa-connect` (Decision §4; "Adjustments applied", item 3). It is a new responsibility of the existing Go agent, not a move of any CP API worker to Go. ADR-073 §2 assigns UAC → xDS translation to a dedicated control-plane component in the target architecture.
 > - **Scope protection unchanged.** The nine CP API workers stay as they are. The deployment paths retired by ADR-059 are not re-enabled: Console → CP API → SSE → STOA Link → (third-party gateway, or xDS → Envoy) → callback stays the single deployment path for every target, and the `/api/v1/links/…` endpoints do not change.
 > - *Implementation status.* The Go agent implements a loopback mTLS ADS server in opt-in Envoy mode. Link currently builds the snapshots from the inventory it receives. See [ADR-073 §7](/docs/architecture/adr/adr-073-adopt-envoy-data-plane) for the implementation and rollout status.
+
+> **Amendment — 2026-12-20 (Link / Connect naming, option O2: Link is the client agent):** This record follows the naming set by the [ADR-057 amendment of 2026-12-20](./adr-057-product-lineup-gateway-link-connect.md#current-lineup-2026-12-20):
+>
+> - **STOA Link is the client-side agent**, Go binary `stoa-connect`, which runs the local xDS server for Envoy. The mentions of `stoa-connect` in this record (Context, Decision §4, Option B, "Adjustments applied" item 3) refer to this agent; the binary keeps its name.
+> - **"STOA Connect" is retired as a product name.** ADR-057 no longer describes a separate Connect product; the Go agent slot outside the CP API process belongs to STOA Link.
+> - **A sidecar is a deployment mode of Envoy**, not a product. It adds no reconciler slot and no runtime to this record.
+> - **Scope protection unchanged.** The deployment paths retired by ADR-059 are not re-enabled, the nine CP API workers stay as they are, and API paths, including the `/api/v1/links/…` endpoints recorded in ADR-059, do not change.
 
 ## Context
 
@@ -132,7 +139,7 @@ Small, incremental, reversible. Keeps the team shipping and leaves future framew
 
 ## Links
 
-- ADR-057 — Product lineup (stoactl, stoa-link, stoa-connect).
+- ADR-057 — Product lineup (STOA Gateway, STOA Link; binary `stoa-connect`), amended on 2026-12-20.
 - ADR-059 — Simplified deployment via SSE.
 - ADR-073 — Adopt Envoy as the STOA data plane (amends this record, 2026-10-23).
 - `control-plane-api/src/workers/` — current nine workers.

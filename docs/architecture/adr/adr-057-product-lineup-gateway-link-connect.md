@@ -1,9 +1,15 @@
+---
+title: "ADR-057: Product Lineup — STOA Gateway, STOA Link, STOA Connect"
+description: "Records the STOA product lineup of March 2026 and its amendments: STOA Gateway is the Envoy-based data plane, STOA Link is the client-side agent (binary stoa-connect), a sidecar is an Envoy deployment mode, and STOA Connect is retired as a product name."
+keywords: [ADR, product lineup, STOA Gateway, STOA Link, stoa-connect, sidecar, Envoy, xDS, architecture decision]
+---
+
 # ADR-057: Product Lineup — STOA Gateway, STOA Link, STOA Connect
 
-- **Status**: Accepted — Amended by ADR-073 (2026-10-23)
+- **Status**: Accepted — Amended by ADR-073 (2026-10-23); amended on 2026-12-20 (Link / Connect naming)
 - **Date**: 2026-03-14
 - **Decision Makers**: Christophe Aboulicam
-- **Related**: ADR-024 (Gateway Modes), ADR-073 (Envoy data plane — amends this record)
+- **Related**: ADR-024 (Gateway Modes), ADR-059 (single deployment path, Link naming), ADR-073 (Envoy data plane — amends this record)
 
 > **Amendment — 2026-11-05 (ADR-073 §7, decision of 2026-10-23):** [ADR-073](./adr-073-adopt-envoy-data-plane.md) moves the STOA data plane to upstream Envoy and settles the meaning of "STOA Link". The lineup below is kept as the record of the decision of 2026-03-14; the following points apply from 2026-10-23:
 >
@@ -13,6 +19,16 @@
 > - The product table, the diagram, the decision matrix and the criteria table (including its latency, size and install-time figures) describe the three-runtime lineup as decided in March 2026 and must be read as historical context, not current state. The "Shared Code (Go monorepo)" section remains accurate: `cmd/stoa-connect/` is the Link agent.
 > - *Implementation status.* Link serves local mTLS ADS in opt-in Envoy mode. Third-party gateway synchronisation continues through the dedicated adapters. See [ADR-073 §7](./adr-073-adopt-envoy-data-plane.md) for the implementation and rollout status.
 
+> **Amendment — 2026-12-20 (Link / Connect naming, option O2: Link is the client agent):** This amendment resolves the naming conflict between this record and [ADR-059](./adr-059-simplified-deployment-sse.md) in favour of the ADR-059 meaning, and confirms the amendment of 2026-11-05:
+>
+> - **STOA Link is the client-side agent.** It is installed on the customer site, ships as the Go binary `stoa-connect` and runs the local xDS server that configures Envoy. It also opens the outbound SSE connection to the Control Plane, applies the desired state to third-party gateways and reports `SYNCED` / `FAILED`.
+> - **A sidecar is a deployment mode of Envoy, not a product tier.** Envoy deployed next to a third-party gateway or workload is part of STOA Gateway and is configured by Link over xDS ([ADR-073 §8](./adr-073-adopt-envoy-data-plane.md)).
+> - **"STOA Connect" is retired as a product name.** `stoa-connect` remains the binary name; the source paths and the `stoactl connect` commands keep their names. In this record and in ADR-059, read "Connect" or "STOA Connect" as STOA Link.
+> - **No API change.** API paths, including the `/api/v1/links/…` endpoints recorded in ADR-059, the registration protocol and the `gateway_mode` values stay as they are. `sidecar` and `connect` are wire values, not product names; adding or renaming a value still requires an ADR.
+> - **Quickstart route.** The [`stoa-connect` quickstart](../../guides/stoa-connect-quickstart.md) is the STOA Link quickstart and keeps its route, `/docs/guides/stoa-connect-quickstart`. If a Link-named route is added later, the existing route must redirect to it.
+>
+> The current products, terms and topology are in [Current lineup (amendment of 2026-12-20)](#current-lineup-2026-12-20). The Product Lineup, Architectural Boundaries and Decision Matrix subsections below remain the record of 2026-03-14.
+
 ## Context
 
 STOA Platform connects APIs to the MCP ecosystem following the "Define Once, Expose Everywhere" principle. As adoption grows across different infrastructure profiles (cloud-native K8s, hybrid, bare-metal on-prem), a single deployment model cannot serve all customers.
@@ -20,6 +36,8 @@ STOA Platform connects APIs to the MCP ecosystem following the "Define Once, Exp
 We now have three distinct runtime products, each targeting a different deployment context. This ADR formalizes the product lineup, their boundaries, and the decision criteria for choosing between them.
 
 ## Decision
+
+*Historical (2026-03-14).* The Product Lineup, Architectural Boundaries and Decision Matrix subsections describe the three-runtime lineup decided on 2026-03-14. The current lineup is in [Current lineup (amendment of 2026-12-20)](#current-lineup-2026-12-20).
 
 ### Product Lineup
 
@@ -116,21 +134,25 @@ POST /v1/internal/gateways/{gateway_id}/heartbeat
 - Heartbeat interval: server-defined (currently 30s), client must respect
 - All instances appear on Console `/gateways/modes` page with their mode
 
+*Amendment of 2026-12-20.* The protocol, its paths and its `gateway_mode` values are unchanged. These values are wire identifiers, not product names: `connect` does not designate a product, and `sidecar` designates a deployment mode.
+
 ### Shared Code (Go monorepo)
 
-STOA Connect and stoactl share code via `github.com/stoa-platform/stoa-go`:
+STOA Link (binary `stoa-connect`) and stoactl share code via `github.com/stoa-platform/stoa-go`:
 
 ```
 stoa-go/
 ├── cmd/stoactl/          # CLI tool
-├── cmd/stoa-connect/     # Connect agent
+├── cmd/stoa-connect/     # STOA Link agent (binary name kept)
 ├── pkg/auth/             # OIDC/PKCE + keyring (shared)
 ├── pkg/config/           # Multi-context YAML config (shared)
 ├── pkg/client/           # CP API HTTP client (shared)
-└── internal/connect/     # Connect-specific runtime
+└── internal/connect/     # STOA Link agent runtime
 ```
 
 ## Consequences
+
+*Historical (2026-03-14).* The consequences below assess the three-runtime lineup. Since the amendment of 2026-12-20, the lineup has two products, STOA Gateway and STOA Link, and no separate Connect product.
 
 ### Positive
 - Clear product-market fit for each segment (cloud-native, hybrid, on-prem)
@@ -158,3 +180,45 @@ stoa-go/
 2. **Python agent (reuse CP API codebase)** — Rejected: Python requires runtime. Go produces static binaries. Also, stoactl is already Go — sharing code is natural.
 
 3. **No lightweight agent (Link-only)** — Rejected: Excludes the on-prem VPS market entirely. Many European enterprises run gateways on bare metal.
+
+*Note (2026-12-20).* In alternative 3, "Link" has its 2026-03-14 meaning, the Rust sidecar runtime. Since the amendment of 2026-12-20, STOA Link is the lightweight agent itself.
+
+## Current lineup (amendment of 2026-12-20) {#current-lineup-2026-12-20}
+
+This section is the current reference for the product names used in this record and in [ADR-003](./adr-003-monorepo-architecture.md), [ADR-059](./adr-059-simplified-deployment-sse.md), [ADR-064](./adr-064-controller-framework.md) and [ADR-073](./adr-073-adopt-envoy-data-plane.md). The rollout status of the Envoy data plane is tracked in [ADR-073 §7](./adr-073-adopt-envoy-data-plane.md).
+
+### Products
+
+| Product | Role | Ships as | Topology |
+|---------|------|----------|----------|
+| **STOA Gateway** | Data plane. Target: upstream Envoy with the STOA external services and the MCP module behind Envoy (ADR-073). The Rust gateway is in maintenance (ADR-073 §9) | Upstream Envoy and STOA services | Standalone, or as a sidecar next to a third-party gateway or workload |
+| **STOA Link** | Client-side agent. Opens the outbound SSE connection to the Control Plane, runs the local xDS server for Envoy, applies the desired state to third-party gateways, reports `SYNCED` / `FAILED` | Go binary `stoa-connect` | Customer site, with or without Kubernetes |
+
+### Terms
+
+| Term | Meaning |
+|------|---------|
+| STOA Link | The client-side agent |
+| `stoa-connect` | The binary of STOA Link. The name is kept, as are the source paths (`stoa-go/cmd/stoa-connect/`, `stoa-go/internal/connect/`) and the `stoactl connect` commands |
+| Sidecar | A deployment mode of Envoy ([ADR-073 §8](./adr-073-adopt-envoy-data-plane.md)), not a product tier. The Rust sidecar runtime of 2026-03-14 is no longer a target |
+| STOA Connect | Retired as a product name. Read STOA Link |
+| `/api/v1/links/…` | Link endpoints recorded in ADR-059. Unchanged |
+| `gateway_mode` values | Wire values of the registration protocol, unchanged. `sidecar` and `connect` are not product names. A new or renamed value requires an ADR |
+| `/docs/guides/stoa-connect-quickstart` | The STOA Link quickstart. The route is kept; if a Link-named route is added, this route redirects to it |
+
+### Topology
+
+The deployment path is the single path of ADR-059 for every target. Link opens the connection to the Control Plane; the Control Plane never opens a connection towards the customer site.
+
+```mermaid
+flowchart TB
+    CP["STOA Control Plane<br/>API, Console, Auth, Portal"]
+    subgraph SITE["Customer site"]
+        LINK["STOA Link<br/>client-side agent<br/>binary stoa-connect"]
+        GW["STOA Gateway<br/>Envoy + STOA services<br/>standalone or sidecar"]
+        TP["Third-party gateway<br/>Kong, Gravitee, webMethods"]
+    end
+    LINK -- "outbound HTTPS / SSE<br/>SYNCED / FAILED callbacks" --> CP
+    LINK -- "local xDS" --> GW
+    LINK -- "gateway interface" --> TP
+```
