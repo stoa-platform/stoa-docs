@@ -137,6 +137,8 @@ The Go client `stoa-connect` has 5 independent loops. This ADR only affects one:
 
 In this ADR, "Link" = the concept and the agent. The code remains `stoa-connect` for now.
 
+> **Note — 2026-12-20:** The [ADR-057 amendment of 2026-12-20](./adr-057-product-lineup-gateway-link-connect.md#current-lineup-2026-12-20) confirms the naming of this section. STOA Link is the client-side agent and runs the local xDS server for Envoy; `stoa-connect` remains its binary name, and no binary rename is planned. "STOA Connect" is retired as a product name: where this record says "Connect" or "STOA Connect" (for example "STOA Link / Connect" or "STOA Connect Go"), read STOA Link. A sidecar is a deployment mode of Envoy, not a product. The endpoints of this record are unchanged.
+
 ---
 
 ## Known Limitations

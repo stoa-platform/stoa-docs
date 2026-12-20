@@ -96,7 +96,7 @@ Ce répertoire contient les décisions architecturales structurantes de la Plate
 | [036](./adr-036-gateway-auto-registration.md) | Auto-Enregistrement du Gateway — Intégration Zéro Configuration | ✅ |
 | [037](./adr-037-deployment-modes-sovereign-first.md) | Modes de Déploiement — Stratégie Souveraineté en Premier | ✅ |
 | [038](./adr-038-sidecar-deployment-strategies-vm.md) | Déploiement Sidecar sur Infrastructure VM | 📋 |
-| [057](./adr-057-product-lineup-gateway-link-connect.md) | Gamme Produit — STOA Gateway, STOA Link, STOA Connect (Amendé par ADR-073) | ✅ |
+| [057](./adr-057-product-lineup-gateway-link-connect.md) | Gamme Produit — STOA Gateway, STOA Link, STOA Connect (Amendé par ADR-073 ; amendé le 2026-12-20 : Link = agent client, Connect retiré comme nom de produit) | ✅ |
 | [058](./adr-058-pingora-integration.md) | Intégration Pingora — Pool de Connexions Embarqué (Remplacé par ADR-073) | 🔄 |
 | [070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture) | Posture Fail-Closed de la Passerelle *(EN)* | ✅ |
 | [073](./adr-073-adopt-envoy-data-plane.md) | Adopter Envoy comme Plan de Données STOA | ✅ |
