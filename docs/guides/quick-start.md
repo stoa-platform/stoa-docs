@@ -11,32 +11,76 @@ description: "Prepare the local STOA stack with Docker Compose, set every requir
 
 This guide covers the **full local platform stack** in [`stoa/deploy/docker-compose`](https://github.com/stoa-platform/stoa/tree/main/deploy/docker-compose), including the Console, the Developer Portal, the control plane API, the gateway, Keycloak, and the observability services (Prometheus, Grafana, Loki, Tempo, OpenSearch). Hosted access is **available on request** through [our team](mailto:sales@gostoa.dev).
 
-:::tip Two local Docker Compose paths in `stoa-platform/stoa`
-- **Minimal R1 Access Verifier (`quickstart/`, 5 containers):** Starts `postgres`, `keycloak`, `control-plane`, `gateway` (built locally from `stoa-gateway` without Kafka or Pingora), and `backend` (`nginx`) using digest-pinned images, with no Redpanda and no Redis. Running `./verify.sh` declares a route via `POST /admin/contracts` (`inboundAuth: jwt` — because `POST /v1/tenants/{id}/apis` on `main` does not yet attach inbound JWT enforcement on the gateway) and verifies `401` (no token), `401` (invalid Bearer token), and `200` (valid Keycloak client-credentials token) at runtime. See [`stoa/quickstart/README.md`](https://github.com/stoa-platform/stoa/blob/main/quickstart/README.md).
-- **Full Local Platform Stack (`deploy/docker-compose/`, 19 services via shortcut — this guide):** `deploy/docker-compose/docker-compose.yml` declares **35 services** in total (**28 outside profiles**, plus 7 under opt-in profiles `demo`, `monitoring-oidc`, `vault`, `federation`, and `seed`). The explicit target shortcut below starts **19 services** including dependencies.
-- The standalone `stoa-platform/stoa-quickstart` repository is legacy and not used by either path.
+:::tip Two local Docker Compose paths
+- **Minimal R1 Access Verifier** — Use [`quickstart/`](https://github.com/stoa-platform/stoa/blob/main/quickstart/README.md) to check access with five services (`postgres`, `keycloak`, `control-plane`, `gateway` and `backend`). Expand the instructions below for this path.
+- **Full Local Platform Stack** — Follow steps 1–3 in `deploy/docker-compose/`. The command in step 2 selects **19 services**, including dependencies. Compose defines **35 services** in all, with 28 outside profiles and 7 under the optional profiles `demo`, `monitoring-oidc`, `vault`, `federation` and `seed`.
+
+Choose one path at a time. They use separate `.env` files and share some host ports.
 :::
 
 :::info Validation scope
-The Compose configuration of the current `main` branch (`639e8b9a`) was validated statically with `docker compose config --quiet`, with every variable listed below set. No container was started for this 19-service stack. Startup, sign-in, demo data seeding and a first API call still require runtime verification; no startup duration is promised.
+At STOA revision `7b36c4e3`, `docker compose config --quiet` passed for both paths with the required variables set. **Both paths require a local build.** Neither full startup nor the subsequent runtime checks were tested. The partial R1 startup with `--no-build` could not fetch all required images.
 :::
+
+<details>
+<summary>Run the minimal R1 access check</summary>
+
+Use Git, Docker, Docker Compose 2.1.1 or later, Bash, curl, OpenSSL and one of `timeout`, `gtimeout` or Perl. Keep ports `8000`, `8080` and `8081` free on `127.0.0.1`.
+
+From the root of a fresh [STOA checkout](https://github.com/stoa-platform/stoa), create a private `.env` file (mode `0600`). Keep the default Compose project name `stoa-quickstart`. If you choose a custom name, export `COMPOSE_PROJECT_NAME` before starting and keep it set through verification and cleanup. The script runs Compose without `-p`.
+
+```bash
+cd quickstart
+(
+  umask 077
+  for name in POSTGRES_PASSWORD KC_BOOTSTRAP_ADMIN_PASSWORD KEYCLOAK_CLIENT_SECRET \
+              KEYCLOAK_ADMIN_CLIENT_SECRET STOA_ADMIN_API_TOKEN; do
+    printf '%s=%s\n' "$name" "$(openssl rand -hex 24)"
+  done > .env
+)
+docker compose config --quiet
+```
+
+Without the file, Compose exits with status 1 and names a missing variable. The audit returned `KEYCLOAK_CLIENT_SECRET is required`. With all five values, Compose exited silently with status 0.
+
+**Startup and verification require a local build.** Docker builds `gateway` with `rust:1.100-alpine` (musl) and `cargo build --release --locked`, then packages it in `gcr.io/distroless/static-debian13`. The 300-second timeout limits the wait. On macOS, use `gtimeout` in place of `timeout` or run `perl -e 'alarm shift; exec @ARGV' 300 docker compose up --wait`.
+
+```bash
+timeout 300 docker compose up --wait
+```
+
+Once all five services report `healthy`, run `./verify.sh`. It declares `ping-api` via `POST /admin/contracts`. Expect `401` without a token, `401` with an invalid token and `200` with a valid Keycloak token, followed by `VERIFY_OK`.
+
+To reset R1, run the following from `quickstart/`. **This deletes the project's volumes, including PostgreSQL data.** The final command should list no containers.
+
+```bash
+docker compose down -v --remove-orphans
+docker compose ps -a
+```
+
+</details>
 
 ## Prerequisites
 
-- Git, Docker and Docker Compose v2.
-- A dedicated local Docker environment with at least 8 GB of RAM allocated to Docker, as recommended by the repository.
-- Free host ports for every `PORT_*` variable in `.env`, and no existing container using the fixed `stoa-*` container names of the Compose file. A project name alone does not isolate fixed container names. Resolve collisions before starting; do not stop or recreate another installation.
-- Time and disk space for the first start: the control plane API, the Console and the gateway images are built from source (the gateway is a Rust build).
+- Git, Docker and Docker Compose v2 or later. Check with `docker compose version` (tested with v5.3.0).
+- A dedicated local Docker host. The [Compose guide](https://github.com/stoa-platform/stoa/blob/7b36c4e3/deploy/docker-compose/README.md) recommends allocating at least 8 GB of RAM to Docker.
+- Time and disk space to build five services locally from source — `control-plane-api`, `db-migrate`, `control-plane-ui`, `portal` and `stoa-gateway` (Rust).
+- Free host ports for the selected services. Check `PORT_*` in `.env` and the defaults missing from `.env.example` for Redpanda (`19092`, `9644`), Data Prepper (`4320`, `4321`) and Tempo (`3200`, `4317`, `4318`).
+- No existing containers with the fixed `stoa-*` names in the Compose file. A different project name cannot prevent these collisions. Leave existing installations running.
+
+:::caution Check port bindings before startup
+Of the 15 selected services that publish ports, only `keycloak` binds them to `127.0.0.1`. The other 14 publish on all interfaces by default. Use an isolated host or prefix each of those host port mappings with `127.0.0.1:` in `docker-compose.yml` before starting.
+:::
 
 ## 1. Prepare the configuration
 
 ```bash
 git clone https://github.com/stoa-platform/stoa.git
 cd stoa/deploy/docker-compose
-cp .env.example .env
+(umask 077 && cp .env.example .env)
 ```
 
-Edit `.env` locally before continuing. Every variable below is required by Compose: it is declared with no value in `.env.example`, and Compose refuses to interpolate the configuration while one of them is empty. Set your own value for each of them; do not copy values from any example, and do not publish or commit this file. `OPENSEARCH_PASSWORD` is **not** present in `.env.example`: add the line yourself.
+The template contains 30 empty entries. Fill in the 22 required entries listed below, then **add `OPENSEARCH_PASSWORD`** to complete the 23 required variables. Use your own values and keep `.env` private. Never publish or commit it.
 
 | Variable | Used by | Purpose |
 | --- | --- | --- |
@@ -64,62 +108,79 @@ Edit `.env` locally before continuing. Every variable below is required by Compo
 | `DEMO_IDP_SOURCE_BETA_CAROL_BETA_PASSWORD` | Keycloak | Demo user of a federation demo realm. |
 | `DEMO_IDP_SOURCE_BETA_DAVE_BETA_PASSWORD` | Keycloak | Demo user of a federation demo realm. |
 
-Keycloak imports the federation demo realms at every start, which is why their variables are required even when the `federation` profile is not enabled.
+Keycloak imports the federation demo realms at startup, so their variables are required even with the `federation` profile off.
 
-Also recommended, although validation passes without them: `GRAFANA_OIDC_CLIENT_SECRET` for Grafana sign-in through Keycloak, and `OAUTH2_PROXY_COOKIE_SECRET` for the optional `monitoring-oidc` profile. `GATEWAY_ADMIN_TOKEN` can be set in `.env` for gateway administration workflows; the Compose file provides a default.
+For Grafana sign-in through Keycloak, set `GRAFANA_OIDC_CLIENT_SECRET` before startup. Compose validation passes without it, but Grafana's local login form is disabled. The optional `monitoring-oidc` profile also uses `OAUTH2_PROXY_COOKIE_SECRET`.
 
-Validate without starting services:
+Validate the configuration from `deploy/docker-compose/` without starting containers.
 
 ```bash
-docker compose -p stoa-local-check -f docker-compose.yml config --quiet
+docker compose --env-file .env -f docker-compose.yml config --quiet
 ```
 
-A silent exit with status 0 means the configuration interpolates. An error naming a variable means that variable is still unset or empty in `.env`. This check validates configuration only, not image availability, port availability or application health.
+| Configuration | Observed result |
+| --- | --- |
+| Unedited copy of `.env.example` | Exit 1. Compose reported `POSTGRES_PASSWORD is required`. The first variable named can vary. |
+| All 22 required template entries filled in | Exit 1. Compose reported a missing value for Data Prepper, `required variable OPENSEARCH_PASSWORD is missing a value`. |
+| All 23 required variables set | Exit 0, no output. |
+
+Continue only after a silent exit with status 0. This check covers configuration only. Image availability, free ports and service health still need to be checked locally.
 
 ## 2. Start the selected services
 
-After resolving local conflicts, start this explicit service set:
+**Startup and health checks require a local build.** After checking port bindings and container names, run this command from the same directory.
 
 ```bash
 docker compose up -d nginx redpanda-init opensearch-init data-prepper tempo
 ```
 
-Through their declared `depends_on` dependencies, these five entries start **19 services** out of the **35 services** declared in `deploy/docker-compose/docker-compose.yml` (**28 outside profiles**): the application stack (PostgreSQL, Redpanda, Keycloak, the database migration job, the control plane API, the Console, the Portal, the gateway and the nginx reverse proxy), OpenSearch with its security and index initialization jobs, Prometheus, Grafana, Loki, Tempo and Data Prepper. The selection leaves out the remaining 9 non-profiled services — Promtail (which mounts the Docker socket and reads the logs of every container on the host), Alertmanager, the demo/link/connect gateways (`stoa-gateway-link`, `link-backend`, `link-proxy`, `stoa-gateway-connect`, `connect-proxy`, `echo-backend`), and `traffic-seeder` — as well as the 7 opt-in profiled services. Do not replace it with an unqualified `docker compose up -d`. The separate `stoa-quickstart` repository is not an alternative path in this guide.
+Compose follows `depends_on` to select **19 services**. Keep the explicit list. An unqualified `docker compose up -d` also selects the other nine services outside profiles, including Promtail and Alertmanager.
 
-Follow the startup with `docker compose ps -a` until the long-running services report `healthy` and the one-shot jobs (`db-migrate`, `redpanda-init`, `opensearch-security-init`, `opensearch-init`) have exited with status 0. The repository script `scripts/demo/check-health.sh --wait` expects Promtail and Alertmanager and therefore never completes with this selection.
+```bash
+docker compose ps -a
+```
+
+Before continuing, look for `healthy` on the long-running services and exit code 0 on the four one-shot jobs (`db-migrate`, `redpanda-init`, `opensearch-security-init` and `opensearch-init`). Avoid `scripts/demo/check-health.sh --wait` here. It waits for Promtail and Alertmanager, which this selection omits.
 
 ## 3. Create the first administrator and sign in
 
-Open the reverse proxy on the host port set by `PORT_PROXY`: the Console is at `/`, the Developer Portal at `/portal`, API documentation at `/api/docs`, Keycloak at `/auth`, Grafana at `/grafana`, OpenSearch Dashboards at `/logs`, and gateway health at `/gateway/health`.
+**These steps require the local build from step 2.** Open the reverse proxy on the host port set by `PORT_PROXY`. The configured routes include the Console (`/`), Developer Portal (`/portal/`), API documentation (`/api/docs`), Keycloak (`/auth/`), OpenSearch Dashboards (`/logs/`) and gateway health (`/gateway/health`).
 
-The imported application realm contains no human user, and registration is invitation-only. Sign in to the Keycloak administration console at `/auth` with the account defined by `KEYCLOAK_ADMIN` and `KEYCLOAK_ADMIN_PASSWORD`, switch to the application realm (its name is set by `KEYCLOAK_REALM` in the Compose file), create a user, assign the `cpi-admin` realm role and set a non-temporary password. The repository also provides a scripted path, `deploy/docker-compose/scripts/first-admin.sh`, described in its runbook `docs/runbooks/first-admin-bootstrap.md`. Then sign in to the Console with that user.
+The imported `stoa` realm has no human users and self-registration is disabled.
+
+1. Open the Keycloak administration console at `/auth/` and sign in with `KEYCLOAK_ADMIN` and `KEYCLOAK_ADMIN_PASSWORD`.
+2. Switch to the `stoa` realm, create a user, assign the `cpi-admin` realm role and set a non-temporary password.
+3. Sign in to the Console at `/` with the new user.
+
+For scripted setup, see `deploy/docker-compose/scripts/first-admin.sh` and `docs/runbooks/first-admin-bootstrap.md`.
+
+:::note Grafana
+Use the direct URL configured by Compose, `http://localhost:3001/` by default (port `PORT_GRAFANA`). The proxy forwards `/grafana/` unchanged, while Grafana expects `/` (`GF_SERVER_SERVE_FROM_SUB_PATH=false`). For Keycloak sign-in, set `GRAFANA_OIDC_CLIENT_SECRET` in step 1. The local password form is disabled (`GF_AUTH_DISABLE_LOGIN_FORM=true`).
+:::
 
 ### Optional: seed demo data
 
-Demo seeding uses the application administrator you created. Export its username as `ANORAK_USER` and its password as `ANORAK_PASSWORD` in your shell without echoing them, load `.env` into the same shell, then run the seed script from the Compose directory:
+**This step requires a local build** of `stoa-seeder` and a `healthy` status for `control-plane-api`. In a separate terminal, open `deploy/docker-compose/` and use the unified seeder with the `seed` profile.
 
 ```bash
-set -a
-. ./.env
-set +a
-../../scripts/demo/seed-all.sh --skip-traffic
+SEED_PROFILE=dev docker compose --profile seed up stoa-seeder
 ```
 
-The script needs Python with the `httpx` package on the host. This step has not been verified at runtime for this path.
+The legacy `seed-all.sh` uses fixed Keycloak credentials for part of its setup and can fail with the administrator password you chose.
 
 ## Register your own API {#register-your-own-api}
 
-After sign-in works, use **Backend APIs** in the Console to register your backend. Continue with [MCP for Developers](/docs/guides/mcp-developer-guide) for agent access and [Subscription Lifecycle](/docs/guides/subscriptions-lifecycle) for subscriptions.
+After signing in to the locally built Console, use **Backend APIs** to register your backend. Continue with [MCP for Developers](/docs/guides/mcp-developer-guide) for agent access and [Subscription Lifecycle](/docs/guides/subscriptions-lifecycle) for subscriptions.
 
 ## Troubleshooting
 
 | Problem | Action |
 | --- | --- |
-| Configuration validation fails | Set the variable named by Compose in your local `.env`; remember that `OPENSEARCH_PASSWORD` must be added by hand. |
-| Port or container-name collision | Use a dedicated environment; leave existing installations untouched. |
-| Health check script never completes | `check-health.sh --wait` expects Promtail and Alertmanager, which this selection does not start; use `docker compose ps -a` instead. |
-| Sign-in fails after startup | Verify the user, its `cpi-admin` role and its non-temporary password in the application realm. |
-| Service unavailable after configuration validation | Check application readiness locally; static validation does not prove runtime health. |
+| Configuration validation fails | Fill in the variable named by Compose in the correct `.env` file. Add `OPENSEARCH_PASSWORD` by hand for the full stack. |
+| Port or container-name collision | Check the additional ports in Prerequisites and use a dedicated host. |
+| Health check script keeps waiting | Run `docker compose ps -a`. The selected services omit Promtail and Alertmanager. |
+| Console sign-in fails | Check the user's `cpi-admin` role and non-temporary password in the `stoa` realm. |
+| Service unavailable after configuration validation | Check the local build and service status with `docker compose ps -a`. |
 
 ## See also
 
