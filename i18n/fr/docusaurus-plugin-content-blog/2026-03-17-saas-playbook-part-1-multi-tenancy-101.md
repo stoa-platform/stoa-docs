@@ -275,7 +275,7 @@ Les tokens doivent porter le contexte du tenant. Incluez `tenant_id` (ou équiva
 
 ### Erreur 5 : Oublier le Déchargement des Tenants
 
-Quand un tenant se désabonne, sa configuration, ses tokens et ses logs d'audit doivent être purgés (ou archivés, selon vos exigences de conformité). STOA fournit `stoactl tenants delete --purge` pour la suppression de tenant conforme au GDPR.
+Quand un tenant se désabonne, sa configuration, ses tokens et ses logs d'audit doivent être purgés (ou archivés, selon vos exigences de conformité). Dans STOA, `stoactl tenant delete` désactive les politiques du tenant, supprime son groupe d'utilisateurs et archive le tenant. La commande ne purge pas les logs d'audit : prévoyez cette étape à part.
 
 ## Considérations de Déploiement
 
