@@ -39,13 +39,25 @@ The decision was taken on 2026-10-22, its structural choices were settled on 202
 > - **Alignment with the Rust control plane rewrite.** Changes to the contract between the control plane and the Rust gateway made during the derogation must stay compatible with the Rust rewrite of the control plane and with the Envoy path served by STOA Link.
 > - **Releases.** The rule "no promotion without a real acceptance run on the digests" applies to every release during the derogation.
 
+> **Amendment — 2026-12-25 (functional freeze on the Rust gateway lifted, Inbound milestones redated, decision of Christophe Aboulicam, 2026-12-25):** On 2026-12-25, Christophe Aboulicam decided to lift the functional freeze on the STOA Gateway (Rust) and to set new dates for the Inbound milestones. This amendment does not change the decision of this record: Envoy with STOA Link remains the target data plane in the long term.
+>
+> **Functional freeze lifted.** Functional development and ongoing maintenance of the STOA Gateway (Rust), directory `stoa-gateway/` of the `stoa-platform/stoa` repository, resume. The "Security fixes only" restriction of Decision §9 no longer applies.
+>
+> **What this amendment replaces.** It replaces the end date of the derogation set to 2026-12-20 by the amendment of 2026-12-14, and the rule that any new functional development of the Rust gateway after that date requires a new ADR. The text of the amendment of 2026-12-14 is kept as history.
+>
+> **Revised Inbound schedule.**
+>
+> - Milestone **M2**: 2027-01-22.
+> - Milestone **M3**: 2027-02-19.
+> - **Sponsor / CISO demo**: week of 2027-02-22.
+
 ## Metadata
 
 | Field | Value |
 |-------|-------|
-| **Status** | ✅ Accepted — temporary derogation to §9 (amendment of 2026-12-14, end date decided by the CEO on 2026-12-14) |
+| **Status** | ✅ Accepted — functional freeze on the Rust gateway (§9) lifted (amendment of 2026-12-25, replacing the end date set by the amendment of 2026-12-14) |
 | **Date** | 2026-10-22 |
-| **Updated** | 2026-10-23 — structural decisions integrated (where STOA logic runs, configuration delivery, editions, meaning of "Link", fate of ADR-024 and ADR-034); 2026-10-25 — accepted; 2026-12-14 — amendment: temporary derogation to §9 (end date decided by the CEO on 2026-12-14) |
+| **Updated** | 2026-10-23 — structural decisions integrated (where STOA logic runs, configuration delivery, editions, meaning of "Link", fate of ADR-024 and ADR-034); 2026-10-25 — accepted; 2026-12-14 — amendment: temporary derogation to §9 (end date decided by the CEO on 2026-12-14); 2026-12-25 — amendment: functional freeze on the Rust gateway lifted, Inbound milestones redated |
 | **Decision Makers** | Christophe Aboulicam |
 | **Supersedes** | [ADR-034](./adr-034-python-rust-migration.md), [ADR-058](./adr-058-pingora-integration.md) |
 | **Amends** | [ADR-024](./adr-024-gateway-unified-modes.md) (stays ✅ Accepted, "Amended by ADR-073 (2026-10-23)") |
@@ -309,6 +321,7 @@ Council review following [ADR-061](./adr-061-council-multi-stage-review.md), the
 | 2026-10-23 | Policy placement: `ext_authz` adapter in front of the existing logic, policies in three tiers, consumer quotas in v1; explicit `ext_authz` failure behaviour (Decision §10) | Christophe Aboulicam |
 | 2026-10-25 | Renumbered ADR-073 (number 072 was already in use); record accepted | Christophe Aboulicam |
 | 2026-12-14 | Temporary derogation to §9: functional development of the Rust gateway extended, limited to API/MCP functions for the certification and the acceptance run on digests; end date 2026-12-20 decided by the CEO on 2026-12-14 | Christophe Aboulicam |
+| 2026-12-25 | Functional freeze on the Rust gateway lifted: functional development and ongoing maintenance resume, replacing the 2026-12-20 end date and the new-ADR requirement; Envoy with STOA Link remains the target data plane; Inbound redated: M2 2027-01-22, M3 2027-02-19, sponsor / CISO demo in the week of 2027-02-22 | Christophe Aboulicam |
 
 ADR numbers 069 to 072 are reserved.
 
