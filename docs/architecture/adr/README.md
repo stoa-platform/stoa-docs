@@ -99,7 +99,7 @@ This directory contains architectural decisions for STOA Platform.
 | [057](./adr-057-product-lineup-gateway-link-connect.md) | Product Lineup — STOA Gateway, STOA Link, STOA Connect (Amended by ADR-073; amended 2026-12-20: Link = client agent, Connect retired as a product name) | ✅ |
 | [058](./adr-058-pingora-integration.md) | Pingora Integration — Embedded Connection Pool (Superseded by ADR-073) | 🔄 |
 | [070](./adr-070-gateway-fail-closed-posture.md) | Gateway Fail-Closed Posture | ✅ |
-| [073](./adr-073-adopt-envoy-data-plane.md) | Adopt Envoy as the STOA Data Plane | ✅ |
+| [073](./adr-073-adopt-envoy-data-plane.md) | Adopt Envoy as the STOA Data Plane (Envoy target withdrawn on 2026-12-28; replacement ADR to be written) | ✅ |
 
 ### Frontend & UX
 
@@ -151,8 +151,8 @@ This directory contains architectural decisions for STOA Platform.
 | **Observability** | Prometheus + Grafana + OpenSearch + Tempo | Datadog, ELK | Open source, K8s-native, OTLP |
 | **GitOps** | ArgoCD | Flux, Jenkins | UI, multi-cluster ([ADR-007](./adr-007-gitops-argocd.md)) |
 | **On-Site Agent & xDS** | STOA Link (`stoa-connect`, Go) | Custom push | Outbound SSE, gateway adapters & loopback mTLS ADS ([ADR-057](./adr-057-product-lineup-gateway-link-connect.md), [ADR-059](./adr-059-simplified-deployment-sse.md)) |
-| **Data Plane (target)** | Upstream Envoy + STOA external services | Custom Rust/Pingora proxy | Battle-tested L4/L7 proxy + `ext_authz` / MCP services ([ADR-073](./adr-073-adopt-envoy-data-plane.md)) |
-| **Data Plane (current)** | STOA Gateway (Rust/Tokio/axum) | Python prototype | Production / Maintenance + `ExtAuthzService` gRPC ([ADR-073](./adr-073-adopt-envoy-data-plane.md)) |
+| **Data Plane (target)** | STOA Gateway (Rust/Tokio/axum) | Upstream Envoy | Envoy target withdrawn on 2026-12-28 ([ADR-073](./adr-073-adopt-envoy-data-plane.md)) |
+| **Data Plane (current)** | STOA Gateway (Rust/Tokio/axum) | Python prototype | Production, in active development + `ExtAuthzService` gRPC ([ADR-073](./adr-073-adopt-envoy-data-plane.md)) |
 | **Search** | OpenSearch | Elasticsearch | Apache 2.0, AWS-free |
 | **Secrets** | OpenBao (Vault API) | HashiCorp Vault, Infisical | MPL 2.0, audit included, Vault API kept ([ADR-075](./adr-075-secrets-backend-openbao.md)) |
 

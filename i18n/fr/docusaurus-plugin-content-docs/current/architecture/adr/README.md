@@ -99,7 +99,7 @@ Ce répertoire contient les décisions architecturales structurantes de la Plate
 | [057](./adr-057-product-lineup-gateway-link-connect.md) | Gamme Produit — STOA Gateway, STOA Link, STOA Connect (Amendé par ADR-073 ; amendé le 2026-12-20 : Link = agent client, Connect retiré comme nom de produit) | ✅ |
 | [058](./adr-058-pingora-integration.md) | Intégration Pingora — Pool de Connexions Embarqué (Remplacé par ADR-073) | 🔄 |
 | [070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture) | Posture Fail-Closed de la Passerelle *(EN)* | ✅ |
-| [073](./adr-073-adopt-envoy-data-plane.md) | Adopter Envoy comme Plan de Données STOA | ✅ |
+| [073](./adr-073-adopt-envoy-data-plane.md) | Adopter Envoy comme Plan de Données STOA (cible Envoy retirée le 2026-12-28 ; ADR de remplacement à écrire) | ✅ |
 
 ### Frontend & UX
 
@@ -151,8 +151,8 @@ Ce répertoire contient les décisions architecturales structurantes de la Plate
 | **Observabilité** | Prometheus + Grafana + OpenSearch + Tempo | Datadog, ELK | Open source, natif K8s, OTLP |
 | **GitOps** | ArgoCD | Flux, Jenkins | UI, multi-cluster ([ADR-007](./adr-007-gitops-argocd.md)) |
 | **Agent sur site & xDS** | STOA Link (`stoa-connect`, Go) | Push sur mesure | SSE sortant, adaptateurs passerelles & ADS mTLS loopback ([ADR-057](./adr-057-product-lineup-gateway-link-connect.md), [ADR-059](./adr-059-simplified-deployment-sse.md)) |
-| **Plan de données (cible)** | Envoy upstream + services externes STOA | Proxy Rust/Pingora maison | Proxy L4/L7 éprouvé + services `ext_authz` / MCP ([ADR-073](./adr-073-adopt-envoy-data-plane.md)) |
-| **Plan de données (actuel)** | STOA Gateway (Rust/Tokio/axum) | Prototype Python | Production / Maintenance + `ExtAuthzService` gRPC ([ADR-073](./adr-073-adopt-envoy-data-plane.md)) |
+| **Plan de données (cible)** | STOA Gateway (Rust/Tokio/axum) | Envoy upstream | Cible Envoy retirée le 2026-12-28 ([ADR-073](./adr-073-adopt-envoy-data-plane.md)) |
+| **Plan de données (actuel)** | STOA Gateway (Rust/Tokio/axum) | Prototype Python | Production, en développement actif + `ExtAuthzService` gRPC ([ADR-073](./adr-073-adopt-envoy-data-plane.md)) |
 | **Recherche** | OpenSearch | Elasticsearch | Apache 2.0, sans AWS |
 | **Secrets** | OpenBao (API Vault) | HashiCorp Vault, Infisical | MPL 2.0, audit inclus, API Vault conservée ([ADR-075](./adr-075-secrets-backend-openbao.md)) |
 
