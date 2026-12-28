@@ -22,7 +22,7 @@ The Digital Operational Resilience Act requires financial entities to strengthen
 | **Operational Resilience Testing** | Built-in health checks and circuit breakers |
 | **Third-Party Risk** | API subscription governance with approval workflows and usage monitoring |
 
-**DORA Compliance Flow:**
+**Audit logging for an API request:**
 
 ```mermaid
 sequenceDiagram
@@ -42,7 +42,7 @@ sequenceDiagram
     GW->>LOG: Log: Result + Trace ID
     GW-->>C: Response
 
-    Note over LOG: 📋 DORA Compliance<br/>• Complete audit trail<br/>• 24h incident reporting<br/>• Microsecond precision
+    Note over LOG: 📋 Request and response events<br/>linked by trace ID
 ```
 
 :::info Compliance Disclaimer

@@ -73,7 +73,7 @@ Deploy `stoa-gateway --mode=sidecar` as a Docker/Podman container on the same VM
 # docker-compose.yml (or podman equivalent)
 services:
   stoa-sidecar:
-    image: ghcr.io/hlfh/stoa-gateway:latest
+    image: ghcr.io/stoa-platform/stoa-gateway:latest
     command: ["--mode=sidecar"]
     network_mode: host  # or bridge with port mapping
     restart: unless-stopped

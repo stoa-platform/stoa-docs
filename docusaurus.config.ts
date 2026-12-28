@@ -197,7 +197,7 @@ const config: Config = {
   themeConfig: {
     // Global metadata — used as defaults for all pages
     metadata: [
-      {name: 'description', content: 'STOA documentation — open-source API gateway for AI agents. MCP support, multi-tenant isolation, migration guides from webMethods, Apigee, Kong. NIS2/DORA ready.'},
+      {name: 'description', content: 'STOA documentation — open-source API gateway for AI agents. MCP support, multi-tenant isolation, migration guides from webMethods, Apigee, Kong.'},
       {name: 'keywords', content: 'API gateway, MCP, Model Context Protocol, AI gateway, open source, Kubernetes, multi-tenant, European, NIS2, DORA, STOA, API gateway migration, webMethods alternative, Apigee alternative'},
       {name: 'author', content: 'STOA Platform'},
       {property: 'og:type', content: 'website'},

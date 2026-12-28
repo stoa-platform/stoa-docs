@@ -156,7 +156,7 @@ This data feeds directly into your SIEM or compliance reporting system, satisfyi
 
 STOA's [hybrid deployment model](/docs/deployment/hybrid) separates the control plane (configuration, user management) from the data plane (traffic processing). Both can be deployed in the same jurisdiction, or the data plane can be deployed closer to your users while the control plane remains in your sovereign environment.
 
-### GDPR-Compliant Log Processing
+### Redacting Personal Data in API Logs
 
 For organizations that need to process API logs containing personal data, STOA integrates with OpenSearch and supports GDPR redaction pipelines. Personal data in logs can be automatically redacted, pseudonymized, or deleted according to your retention policies.
 

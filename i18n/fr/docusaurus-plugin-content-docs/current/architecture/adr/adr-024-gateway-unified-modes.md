@@ -43,7 +43,7 @@ Adopter une **architecture gateway unifiée** avec 4 modes de déploiement, conf
 | Nom du composant | `stoa-gateway` |
 | Binaire | `stoa-gateway` |
 | Helm Chart | `stoa-gateway` |
-| Image Docker | `ghcr.io/hlfh/stoa-gateway` |
+| Image Docker | `ghcr.io/stoa-platform/stoa-gateway` |
 | Fichier de config | `stoa-gateway.yaml` |
 | Ressources K8s | `stoa-gateway` |
 
@@ -327,7 +327,7 @@ PROXY_OPA_ENDPOINT=http://opa:8181
 gateway:
   mode: edge-mcp
   image:
-    repository: ghcr.io/hlfh/stoa-gateway
+    repository: ghcr.io/stoa-platform/stoa-gateway
     tag: latest
 
   edgeMcp:
