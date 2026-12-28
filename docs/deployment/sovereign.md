@@ -10,12 +10,12 @@ keywords: [deployment, sovereign, on-premises, air-gapped, network, access contr
 In sovereign mode the control plane and the data plane both run inside the operator's own perimeter ([ADR-037](../architecture/adr/adr-037-deployment-modes-sovereign-first.md)). The hosted service was shut down on 2026-05-23; STOA is deployed on site. This page is a generic reference pattern: names are placeholders, no real infrastructure is described, and every statement points to a published ADR or a file of the `stoa` repository. Sizing, ports and DNS live in [Deployment Prerequisites](./prerequisites.md).
 
 :::info Data plane status
-The data plane deployed by default is the STOA Gateway, in Rust. Since 2026-12-28, Envoy is no longer the target; it remains an opt-in integration ([ADR-073](../architecture/adr/adr-073-adopt-envoy-data-plane.md)). In the repository, STOA Link can serve xDS to Envoy (`STOA_GATEWAY_TYPE=envoy`) and the Rust gateway can authorize Envoy requests (`STOA_EXT_AUTHZ_GRPC_ADDR`, `STOA_EXT_AUTHZ_AUDIENCE` and, in `prod`, non-empty `STOA_EXT_AUTHZ_REQUIRED_SCOPES`). Both are exercised by a manual offline harness and do not cover every policy ([Data Plane Architecture](../architecture/data-plane.md)).
+The data plane deployed by default is the STOA Gateway, in Rust. Since 2026-12-28, Envoy is no longer the target; it remains an opt-in integration ([ADR-073](../architecture/adr/adr-073-adopt-envoy-data-plane.md)). In the repository, STOA Link can serve xDS to Envoy (`STOA_GATEWAY_TYPE=envoy`) and the Rust gateway can authorize Envoy requests (`STOA_EXT_AUTHZ_GRPC_ADDR`, `STOA_EXT_AUTHZ_AUDIENCE` and, in `prod`, non-empty `STOA_EXT_AUTHZ_REQUIRED_SCOPES`). A manual offline harness exercises Link and Envoy with an independent gRPC witness, not with the Rust authorization service. The integration does not cover every policy ([Data Plane Architecture](../architecture/data-plane.md)).
 :::
 
 ## 1. Network topology
 
-The topology and the access-control and isolation flows below describe the design with the Envoy option, as ADR-073 planned it. They do not describe the default deployment, and they will be rewritten for the Rust gateway.
+The topology and the access-control and isolation flows below describe the design with the Envoy option, as ADR-073 planned it. They do not describe the default deployment, which runs the Rust gateway: see the [architecture overview](../architecture/architecture-overview.md).
 
 ```mermaid
 flowchart TB

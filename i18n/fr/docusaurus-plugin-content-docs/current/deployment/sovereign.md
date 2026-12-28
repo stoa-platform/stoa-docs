@@ -10,12 +10,12 @@ keywords: [deployment, sovereign, on-premises, air-gapped, network, access contr
 En mode souverain, le plan de contrôle et le plan de données s'exécutent tous deux à l'intérieur du périmètre de l'opérateur ([ADR-037](../architecture/adr/adr-037-deployment-modes-sovereign-first.md)). Le service hébergé a été arrêté le 23/05/2026 ; STOA se déploie sur site. Cette page est un schéma de référence générique : les noms sont des exemples, aucune infrastructure réelle n'est décrite, et chaque affirmation renvoie à un ADR publié ou à un fichier du dépôt `stoa`. Dimensionnement, ports et DNS sont dans les [Prérequis de déploiement](./prerequisites.md).
 
 :::info Statut du plan de données
-Le plan de données déployé par défaut est la STOA Gateway, en Rust. Depuis le 28/12/2026, Envoy n'est plus la cible ; il reste une intégration à activer explicitement ([ADR-073](../architecture/adr/adr-073-adopt-envoy-data-plane.md)). Dans le dépôt, STOA Link peut servir xDS à Envoy (`STOA_GATEWAY_TYPE=envoy`) et la passerelle Rust peut autoriser les requêtes d'Envoy (`STOA_EXT_AUTHZ_GRPC_ADDR`, `STOA_EXT_AUTHZ_AUDIENCE` et, en `prod`, `STOA_EXT_AUTHZ_REQUIRED_SCOPES` non vide). Les deux sont exercés par un harnais manuel hors ligne et ne couvrent pas toutes les politiques ([Plan de données](../architecture/data-plane.md)).
+Le plan de données déployé par défaut est la STOA Gateway, en Rust. Depuis le 28/12/2026, Envoy n'est plus la cible ; il reste une intégration à activer explicitement ([ADR-073](../architecture/adr/adr-073-adopt-envoy-data-plane.md)). Dans le dépôt, STOA Link peut servir xDS à Envoy (`STOA_GATEWAY_TYPE=envoy`) et la passerelle Rust peut autoriser les requêtes d'Envoy (`STOA_EXT_AUTHZ_GRPC_ADDR`, `STOA_EXT_AUTHZ_AUDIENCE` et, en `prod`, `STOA_EXT_AUTHZ_REQUIRED_SCOPES` non vide). Un harnais manuel hors ligne exerce Link et Envoy avec un témoin gRPC indépendant, pas avec le service d'autorisation Rust. L'intégration ne couvre pas toutes les politiques ([Plan de données](../architecture/data-plane.md)).
 :::
 
 ## 1. Topologie réseau
 
-La topologie et les flux de contrôle d’accès et d’isolation ci-dessous décrivent la conception avec l’option Envoy, telle que l’ADR-073 la prévoyait. Ils ne décrivent pas le déploiement par défaut et seront réécrits pour la passerelle Rust.
+La topologie et les flux de contrôle d’accès et d’isolation ci-dessous décrivent la conception avec l’option Envoy, telle que l’ADR-073 la prévoyait. Ils ne décrivent pas le déploiement par défaut, qui utilise la passerelle Rust : voir la [vue d’ensemble de l’architecture](../architecture/architecture-overview.md).
 
 ```mermaid
 flowchart TB

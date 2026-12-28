@@ -7,7 +7,7 @@ keywords: [architecture, overview, control plane, data plane, Envoy, xDS, Kubern
 
 # Architecture Overview
 
-> **Current Production & Target Data Plane** — Verified against `stoa-platform/stoa` (`main`)
+> **Current Production & Optional Envoy Integration** — Verified against `stoa-platform/stoa` (`main`)
 
 STOA Platform is an open-source, cloud-native, multi-tenant gateway platform built for both traditional APIs and AI agents. This document separates two explicit views:
 
@@ -36,7 +36,7 @@ flowchart TB
     end
 
     subgraph DP["🚀 Data Plane & Link"]
-        GW["STOA Gateway<br/>mcp.example.com<br/>(Rust / Tokio / axum — Maintenance)"]
+        GW["STOA Gateway<br/>mcp.example.com<br/>(Rust / Tokio / axum)"]
         Link["STOA Link (stoa-connect, Go)<br/>Kong/Gravitee/webMethods + opt-in Envoy ADS"]
     end
 
@@ -91,7 +91,7 @@ flowchart TB
 - **Single-realm tenant identity ([ADR-074](/docs/architecture/adr/adr-074-tenant-model))**: One shared Keycloak realm (`stoa`), one top-level Keycloak group per tenant (`/<tenant_id>`, `setup_tenant_group`), verified `tenant_id` JWT claims (`Claims::tenant_id()` / `require_tenant` on the gateway and `require_tenant_access` in Python, with `enforce_tenant_isolation` as the Rust `RbacPolicy` boolean setting), and a shared PostgreSQL schema filtered by `tenant_id` (retiring the older realm-per-tenant draft in ADR-026).
 - **Fail-closed gateway posture ([ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture))**: `stoa-gateway` verifies Ed25519-signed per-tenant policy bundles (`STOA_POLICY_BOOT_TENANTS`), enforces `STOA_MCP_AUDIENCE`, and maintains a durable audit WAL spool (`STOA_AUDIT_SPOOL_DIR`).
 - **MCP `2025-11-25` & Contract Routes**: Streamable HTTP (`POST /mcp`), SSE (`/mcp/sse`), opt-in WebSocket (`/mcp/ws` via `STOA_WEBSOCKET_ENABLED=true`), and transactional REST + MCP route registration (`POST /admin/contracts`).
-- **Multi-Gateway Orchestration ([ADR-035](/docs/architecture/adr/adr-035-gateway-adapter-pattern))**: The Control Plane provides 6 Python gateway adapters (Kong, Gravitee, webMethods, Apigee, AWS API Gateway, Azure APIM), while the on-site `stoa-connect` Go agent implements route adapters for Kong, Gravitee (no Gravitee client in production yet; HTTP `409` route conflicts are masked), and webMethods, plus explicit opt-in Envoy loopback ADS — Link policy application is rejected (`unsupported` in `policy_contract.go`) for Kong and Gravitee, and active for webMethods and Envoy ADS v1 filters (`cors`, `rate_limit`, `ip_filter`), without routing deployment commands over Kafka.
+- **Multi-Gateway Orchestration ([ADR-035](/docs/architecture/adr/adr-035-gateway-adapter-pattern))**: The Control Plane provides 6 Python gateway adapters (Kong, Gravitee, webMethods, Apigee, AWS API Gateway, Azure APIM), while the on-site `stoa-connect` Go agent implements route adapters for Kong, Gravitee (route adapter not yet used in production; HTTP `409` route conflicts are masked), and webMethods, plus explicit opt-in Envoy loopback ADS — Link policy application is rejected (`unsupported` in `policy_contract.go`) for Kong and Gravitee, and active for webMethods and Envoy ADS v1 filters (`cors`, `rate_limit`, `ip_filter`), without routing deployment commands over Kafka.
 - **No Redis Dependency**: Rate-limiting, JWKS, and token caches operate in-process; STOA does not deploy or require Redis.
 
 ### Public Git Repositories
@@ -149,11 +149,11 @@ flowchart TB
 | **Loopback mTLS xDS ADS server in `stoa-connect`** | ✅ Implemented (opt-in via `STOA_GATEWAY_TYPE=envoy`) | `stoa-go/cmd/stoa-connect/envoy.go`, `stoa-go/cmd/stoa-connect/ENVOY.md`; translates v1 `cors`, per-process `rate_limit`, and direct-peer `ip_filter` |
 | **gRPC `ExtAuthzService` in `stoa-gateway`** | ✅ Implemented (opt-in via `STOA_EXT_AUTHZ_GRPC_ADDR`, `STOA_EXT_AUTHZ_AUDIENCE`, and non-empty `STOA_EXT_AUTHZ_REQUIRED_SCOPES` in `prod`) | `stoa-gateway/src/authz/ext_authz_grpc.rs`, `stoa-gateway/src/config/loader.rs:212-223` (validates JWT, `tenant_id`, audience/scopes & `DecisionEngine`; distinct from MCP tool-permission JWS checks) |
 | **Offline Envoy + Link + gRPC acceptance harness** | 🧪 Manual offline harness (`workflow_dispatch`) | `docs/testing/o1-offline-envoy.md`, `.github/workflows/o1-envoy-real-proof.yml` (real Envoy + Link + independent gRPC `Check` witness + synthetic auth/SQLite; not an automated per-PR CI check or live Rust `ExtAuthzService`/JWT test) |
-| **Full policy translator parity** | ⏸️ Not on the roadmap | `jwt_validation`, OIDC, `logging`, `caching`, and `transform` are not yet translated into Envoy filters by `stoa-connect` |
+| **Full policy translator parity** | ⏸️ Not on the roadmap | `jwt_validation`, OIDC, `logging`, `caching`, and `transform` are not translated into Envoy filters by `stoa-connect` |
 | **Streaming `ext_proc` & standalone MCP split** | ⏸️ Not on the roadmap | Token metering / guardrail `ext_proc` and decoupling MCP from standalone proxy listener |
 | **Default Helm & Compose topology** | ✅ Rust gateway | `charts/stoa-platform` and `deploy/docker-compose/` deploy `stoa-gateway` directly as the default ingress gateway; an Envoy deployment is available as an option (`envoyConnect.enabled`, off by default) |
 
-See [Data Plane Architecture](/docs/architecture/data-plane) for line-level code references and migration phases.
+See [Data Plane Architecture](/docs/architecture/data-plane) for line-level code references and the scope of the Envoy integration.
 
 ---
 
@@ -221,7 +221,7 @@ See the [Kubernetes CRDs Reference](/docs/reference/crds) for complete schemas a
 | Zone | Trust Level | Components |
 |------|-------------|------------|
 | **External** | Untrusted | API Clients, AI Agents, Browser UIs |
-| **DMZ** | Semi-trusted | Ingress Controller, `stoa-gateway`, Envoy + `stoa-connect` |
+| **DMZ** | Semi-trusted | Ingress Controller, `stoa-gateway`, `stoa-connect`, Envoy (optional) |
 | **Internal** | Trusted | Control Plane API, `stoa-operator`, Keycloak, PostgreSQL, Redpanda, OpenBao, OpenSearch |
 
 Key security principles:

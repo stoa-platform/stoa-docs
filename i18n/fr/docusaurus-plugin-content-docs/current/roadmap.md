@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: "Feuille de route STOA Platform : Fonctionnalités & Jalons"
-description: "Feuille de route publique de STOA Platform — capacités livrées, chantiers en cours et planifiés et pistes écartées."
+description: "Feuille de route publique de STOA Platform — capacités livrées, chantiers en cours, fonctionnalités planifiées et pistes écartées."
 keywords: [roadmap, feuille de route, fonctionnalités, MCP gateway, Envoy, xDS, STOA Link, API management, STOA, open source, LLM proxy]
 ---
 
@@ -10,7 +10,7 @@ keywords: [roadmap, feuille de route, fonctionnalités, MCP gateway, Envoy, xDS,
 Notre feuille de route d'ingénierie pour STOA Platform — passerelle API et plan de contrôle open source pour les applications d'entreprise et les agents IA.
 
 :::info Document Évolutif
-Dernière révision : **novembre 2026**. Les priorités évoluent selon les retours d'exploitation, les décisions d'architecture et les besoins de la communauté. Participez aux échanges sur [Discord](https://discord.gostoa.dev) ou [GitHub Discussions](https://github.com/stoa-platform/stoa/discussions).
+Dernière révision : **décembre 2026**. Les priorités évoluent selon les retours d'exploitation, les décisions d'architecture et les besoins de la communauté. Participez aux échanges sur [Discord](https://discord.gostoa.dev) ou [GitHub Discussions](https://github.com/stoa-platform/stoa/discussions).
 :::
 
 :::tip Releases & Versionnement
@@ -60,7 +60,7 @@ Depuis avril 2026, STOA publie des **releases indépendantes par composant** (`c
 
 ## Planifié
 
-**Topologies de Plan de Données, Outillage de Migration & Écosystème**
+**Outillage & Écosystème**
 
 | Fonctionnalité | Statut | Détails |
 |----------------|--------|---------|
@@ -90,7 +90,8 @@ Par souci de transparence sur l'évolution architecturale de la plateforme, les 
 | **Moteur de Connexion Pingora** (pool embarqué en Rust) | **Remplacé** | Ajouté derrière la feature Cargo `pingora` dans `stoa-gateway` ([#1801](https://github.com/stoa-platform/stoa/pull/1801), [ADR-058](/docs/architecture/adr/adr-058-pingora-integration)). Remplacé par l'[ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane) en octobre 2026. La cible Envoy de cet ADR a été retirée en décembre 2026 ; l'ADR qui le remplacera tranchera l'avenir de ce pool. |
 | **Parsing HTTP & Évaluation UAC en eBPF (niveau noyau)** | **Non retenu** | Les crates prototypes (`stoa-ebpf/`) restent dans le dépôt à titre exploratoire, mais l'évaluation HTTP/politiques dans le noyau est écartée de la feuille de route. |
 | **Envoy comme plan de données cible** | **Retiré** | Le plan de données reste la passerelle Rust, plus accessible aux contributeurs externes. Envoy pourra être proposé en option si un client en a besoin ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)). |
-| **Plugins Gateway WebAssembly (Wasm) In-Process** | **Non retenu** | Le chargement de filtres Wasm, Lua ou personnalisés dans le processus n'est pas prévu. |
+| **Plugins Gateway WebAssembly (Wasm) In-Process** | **Non retenu** | Le chargement de plugins Wasm ou d'autre code personnalisé dans le processus de la passerelle n'est pas prévu. |
+| **Modes Proxy et Shadow & packaging VM sur Envoy** | **Retiré** | Ces chantiers reposaient sur la cible Envoy. L'achèvement des modes `proxy` et `shadow` dans la passerelle Rust n'est pas planifié ([Modes de la passerelle](/docs/guides/gateway-modes)). |
 | **Produit Sidecar Rust Distinct (runtime « STOA Link »)** | **Remplacé** | Fusionné avec `stoa-connect` en un unique agent Go installé sur site (**STOA Link**) ([ADR-057](/docs/architecture/adr/adr-057-product-lineup-gateway-link-connect), [ADR-073 §7](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)). |
 
 ---

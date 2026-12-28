@@ -41,8 +41,8 @@ STOA is a cloud-native API gateway and management platform built on Kubernetes. 
 ┌──────────────────────────────────────────────────────────────┐
 │                    DATA PLANE (On-Premise or Cloud)           │
 │                                                              │
-│   STOA Gateway (Rust, maint.)   STOA Link (stoa-connect)     │
-│   • MCP & REST + ext_authz gRPC • Envoy xDS ADS (ADR-073)    │
+│   STOA Gateway (Rust)           STOA Link (stoa-connect)     │
+│   • MCP & REST + ext_authz gRPC • Envoy xDS ADS (opt-in)     │
 │   • Rate Limiting & OPA         • webMethods / Kong          │
 │   • Fail-Closed Policies        • Gravitee                   │
 │                                                              │

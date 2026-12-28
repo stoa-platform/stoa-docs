@@ -10,7 +10,7 @@ keywords: [STOA, implementation, statut, roadmap, architecture, composants, Rust
 Suivez l'état réel au runtime de chaque composant de la plateforme STOA dans le dépôt `stoa-platform/stoa`.
 
 :::info Dernière Mise à Jour
-**Novembre 2026** — Les composants disposent de versions SemVer indépendantes ([Notes de version](/docs/reference/changelog)). Le modèle multi-tenant à realm unique ([ADR-074](/docs/architecture/adr/adr-074-tenant-model)) et les politiques d’outils signées *fail-closed* ([ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture)) sont en place. Le déploiement d’OpenBao reste partiel ([ADR-075](/docs/architecture/adr/adr-075-secrets-backend-openbao)). Depuis le 28 décembre 2026, Envoy n’est plus le plan de données cible : la passerelle Rust reste, et Envoy est une option ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)).
+**Décembre 2026** — Les composants disposent de versions SemVer indépendantes ([Notes de version](/docs/reference/changelog)). Le modèle multi-tenant à realm unique ([ADR-074](/docs/architecture/adr/adr-074-tenant-model)) et les politiques d’outils signées *fail-closed* ([ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture)) sont en place. Le déploiement d’OpenBao reste partiel ([ADR-075](/docs/architecture/adr/adr-075-secrets-backend-openbao)). Depuis le 28 décembre 2026, Envoy n’est plus le plan de données cible : la passerelle Rust reste, et Envoy est une option ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)).
 :::
 
 ## Composants Principaux
@@ -19,7 +19,7 @@ Suivez l'état réel au runtime de chaque composant de la plateforme STOA dans l
 |-----------|-------------|--------|-------------|
 | Control Plane API | Python 3.11+, FastAPI, SQLAlchemy | **Production** | Catalogue d'APIs, contrats UAC, cycle de vie des tenants et abonnements, orchestration des passerelles (`control-plane-api` `v1.14.x`) |
 | STOA Gateway (Rust) | Rust, Tokio, axum | **Production, en développement actif** | Plan de données `edge-mcp` et API actuel (`stoa-gateway` `v0.9.x`) |
-| Intégration Envoy | Envoy upstream + xDS + `ext_authz` | **Optionnel, hors feuille de route** | Intégration à activer explicitement, configurée en xDS par STOA Link ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
+| Intégration Envoy | Envoy upstream + xDS + `ext_authz` | **Optionnelle, hors feuille de route** | Intégration à activer explicitement, configurée en xDS par STOA Link ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
 | Console UI | React 19.3.1 sur `main`, TypeScript, Vite | **Production** | Interface d'administration pour le catalogue, les politiques, l'observabilité et l'exploitation multi-tenant (`control-plane-ui` `v1.12.x`) |
 | Developer Portal | React 19.3.1 sur `main`, TypeScript, Vite | **Production** | Découverte en libre-service des APIs et outils MCP, abonnements et identifiants (`portal` `v1.3.x`) |
 | Couche d'Authentification | Keycloak 26 | **Production** | Unique realm `stoa`, un groupe par tenant et claim JWT `tenant_id` ([ADR-074](/docs/architecture/adr/adr-074-tenant-model)) ; fédération multi-IdP OIDC/LDAP/SAML démontrée dans la démo de fédération séparée |
@@ -50,7 +50,7 @@ STOA orchestre les passerelles externes via les adaptateurs d'administration du 
 | Passerelle Cible | Adaptateur Control Plane (`control-plane-api`) | Agent STOA Link (`stoa-connect`) | Notes |
 |------------------|------------------------------------------------|----------------------------------|-------|
 | STOA Gateway (Rust) | **Production** | — (auto-enregistrement natif) | Synchronisation directe Control Plane & politiques d'outils signées |
-| Envoy (upstream) | **Optionnel** | **Optionnel, partiel** (ADS mTLS loopback) | N'est pas le plan de données cible ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
+| Envoy (upstream) | — (inventaire des routes et politiques seulement) | **Optionnel, partiel** (ADS mTLS loopback) | N'est pas le plan de données cible ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
 | webMethods | **Production** | **Production** | Découverte REST Admin API, synchronisation routes/politiques/alias |
 | Kong (DB-less / Admin API) | **Implémenté** | **Implémenté** | Le Control Plane applique la configuration déclarative et les politiques. Link découvre les APIs et synchronise les routes. L’application des politiques par Link reste indisponible. Arena mesure le trafic proxy. |
 | Gravitee (APIM v4) | **Implémenté** | **Implémenté** | Le Control Plane réconcilie les APIs, les plans et les politiques. Link découvre les APIs et synchronise les routes. L’application et le retrait des politiques par Link restent indisponibles. Arena mesure le trafic proxy. |

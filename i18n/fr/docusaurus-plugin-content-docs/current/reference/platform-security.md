@@ -7,7 +7,7 @@ description: Référence sourcée sur la gestion des vulnérabilités, l'authent
 
 ## Objectif et public concerné
 
-Cette référence aide les architectes et les responsables de la sécurité à évaluer **STOA — Sovereign iPaaS — API & integration platform**, avec un module MCP. Elle distingue les contrôles implémentés de l'architecture cible et présente les éléments vérifiables disponibles.
+Cette référence aide les architectes et les responsables de la sécurité à évaluer **STOA — Sovereign iPaaS — API & integration platform**, avec un module MCP. Elle distingue les contrôles implémentés de l'intégration Envoy optionnelle et présente les éléments vérifiables disponibles.
 
 ## Sources et périmètre architectural
 
@@ -38,7 +38,7 @@ Les contrôles suivants sont configurés dans le dépôt source ; leur configura
 
 La [politique de sécurité][policy] identifie Keycloak comme fournisseur OIDC. Dans l'API du control plane, les [dépendances d'authentification][api-auth] vérifient les signatures RS256 avec la clé publique du realm Keycloak, valident l'émetteur et les claims de durée de validité, puis vérifient l'audience dans un ensemble accepté qui conserve des audiences de compatibilité. Le [code RBAC][rbac] définit les rôles d'administrateur de plateforme, d'administrateur de tenant, de DevOps et de lecteur, et applique les décisions d'accès aux tenants.
 
-Le [validateur JWT][jwt] de la passerelle Rust maintenue utilise les clés OIDC et valide la signature, l'émetteur, la durée de validité et l'audience. Les points d'entrée MCP disposent d'un chemin explicite de validation de l'audience de la ressource.
+Le [validateur JWT][jwt] de la STOA Gateway utilise les clés OIDC et valide la signature, l'émetteur, la durée de validité et l'audience. Les points d'entrée MCP disposent d'un chemin explicite de validation de l'audience de la ressource.
 
 ### mTLS et jetons liés aux certificats
 
@@ -62,7 +62,7 @@ Ces étapes de revue résument la démarche de l'ADR. Celui-ci constitue une pre
 
 - [Configuration de sécurité](./security-configuration.md)
 - [Permissions RBAC](./rbac-permissions.md)
-- [Décision sur le data plane Envoy](../architecture/adr/adr-073-adopt-envoy-data-plane.md)
+- [Décision sur le data plane Envoy (cible retirée)](../architecture/adr/adr-073-adopt-envoy-data-plane.md)
 
 [policy]: https://github.com/stoa-platform/stoa/blob/4290bb39fe57de7516c46ea675a5c90ce4ed13f8/SECURITY.md
 [scan]: https://github.com/stoa-platform/stoa/blob/4290bb39fe57de7516c46ea675a5c90ce4ed13f8/.github/workflows/security-scan.yml

@@ -7,7 +7,7 @@ description: Source-backed reference for vulnerability management, authenticatio
 
 ## Purpose and audience
 
-This reference helps architects and security reviewers assess **STOA — Sovereign iPaaS — API & integration platform**, with an MCP module. It separates implemented controls from the target architecture and records the evidence available for review.
+This reference helps architects and security reviewers assess **STOA — Sovereign iPaaS — API & integration platform**, with an MCP module. It separates implemented controls from the optional Envoy integration and records the evidence available for review.
 
 ## Sources and architecture scope
 
@@ -38,7 +38,7 @@ The following controls are configured in the source repository; configuration al
 
 The [security policy][policy] identifies Keycloak as the OIDC provider. In the control-plane API, [authentication dependencies][api-auth] verify RS256 signatures using the Keycloak realm public key, validate issuer and lifetime claims, then check the audience against an accepted set that still includes compatibility audiences. [RBAC code][rbac] defines the platform administrator, tenant administrator, DevOps, and viewer roles and enforces tenant access decisions.
 
-The maintained Rust gateway's [JWT validator][jwt] uses OIDC key material and validates signatures, issuer, lifetime, and audience. MCP entrypoints have an explicit resource-audience validation path.
+The STOA Gateway's [JWT validator][jwt] uses OIDC key material and validates signatures, issuer, lifetime, and audience. MCP entrypoints have an explicit resource-audience validation path.
 
 ### mTLS and certificate-bound tokens
 
@@ -62,7 +62,7 @@ These review steps summarize the ADR's approach. The ADR is historical evidence,
 
 - [Security configuration](./security-configuration.md)
 - [RBAC permissions](./rbac-permissions.md)
-- [Envoy data-plane decision](../architecture/adr/adr-073-adopt-envoy-data-plane.md)
+- [Envoy data-plane decision (target withdrawn)](../architecture/adr/adr-073-adopt-envoy-data-plane.md)
 
 [policy]: https://github.com/stoa-platform/stoa/blob/4290bb39fe57de7516c46ea675a5c90ce4ed13f8/SECURITY.md
 [scan]: https://github.com/stoa-platform/stoa/blob/4290bb39fe57de7516c46ea675a5c90ce4ed13f8/.github/workflows/security-scan.yml

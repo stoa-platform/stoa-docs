@@ -10,7 +10,7 @@ keywords: [STOA, implementation, status, roadmap, architecture, components, Rust
 Track the real runtime state of each STOA Platform component in the `stoa-platform/stoa` repository.
 
 :::info Last Updated
-**November 2026** — Per-component SemVer releases are active ([Release Notes](/docs/reference/changelog)). The single-realm tenant model ([ADR-074](/docs/architecture/adr/adr-074-tenant-model)) and fail-closed signed tool policies ([ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture)) are in place. The OpenBao rollout is partial ([ADR-075](/docs/architecture/adr/adr-075-secrets-backend-openbao)). Since 28 December 2026, Envoy is no longer the target data plane: the Rust gateway stays, and Envoy is an option ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)).
+**December 2026** — Per-component SemVer releases are active ([Release Notes](/docs/reference/changelog)). The single-realm tenant model ([ADR-074](/docs/architecture/adr/adr-074-tenant-model)) and fail-closed signed tool policies ([ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture)) are in place. The OpenBao rollout is partial ([ADR-075](/docs/architecture/adr/adr-075-secrets-backend-openbao)). Since 28 December 2026, Envoy is no longer the target data plane: the Rust gateway stays, and Envoy is an option ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)).
 :::
 
 ## Core Components
@@ -50,7 +50,7 @@ STOA orchestrates external gateways through Control Plane management adapters ([
 | Target Gateway | Control Plane Adapter (`control-plane-api`) | STOA Link Agent (`stoa-connect`) | Notes |
 |----------------|---------------------------------------------|----------------------------------|-------|
 | STOA Gateway (Rust) | **Production** | — (native auto-registration) | Direct Control Plane sync & signed tool policies |
-| Envoy (upstream) | **Optional** | **Optional, partial** (loopback mTLS ADS) | Not the target data plane ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
+| Envoy (upstream) | — (route and policy inventory only) | **Optional, partial** (loopback mTLS ADS) | Not the target data plane ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
 | webMethods | **Production** | **Production** | REST Admin API discovery, route/policy/alias sync |
 | Kong (DB-less / Admin API) | **Implemented** | **Implemented** | Control Plane applies declarative configuration and policies. Link discovers APIs and syncs routes, with policy application unsupported. Arena benchmarks proxy traffic. |
 | Gravitee (APIM v4) | **Implemented** | **Implemented** | Control Plane reconciles APIs, plans, and policies. Link discovers APIs and syncs routes, with policy application and removal unsupported. Arena benchmarks proxy traffic. |

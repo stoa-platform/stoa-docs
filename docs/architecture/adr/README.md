@@ -151,8 +151,7 @@ This directory contains architectural decisions for STOA Platform.
 | **Observability** | Prometheus + Grafana + OpenSearch + Tempo | Datadog, ELK | Open source, K8s-native, OTLP |
 | **GitOps** | ArgoCD | Flux, Jenkins | UI, multi-cluster ([ADR-007](./adr-007-gitops-argocd.md)) |
 | **On-Site Agent & xDS** | STOA Link (`stoa-connect`, Go) | Custom push | Outbound SSE, gateway adapters & loopback mTLS ADS ([ADR-057](./adr-057-product-lineup-gateway-link-connect.md), [ADR-059](./adr-059-simplified-deployment-sse.md)) |
-| **Data Plane (target)** | STOA Gateway (Rust/Tokio/axum) | Upstream Envoy | Envoy target withdrawn on 2026-12-28 ([ADR-073](./adr-073-adopt-envoy-data-plane.md)) |
-| **Data Plane (current)** | STOA Gateway (Rust/Tokio/axum) | Python prototype | Production, in active development + `ExtAuthzService` gRPC ([ADR-073](./adr-073-adopt-envoy-data-plane.md)) |
+| **Data Plane** | STOA Gateway (Rust/Tokio/axum) | Upstream Envoy, Python prototype | Production, in active development; Envoy is an option, no longer the target ([ADR-073](./adr-073-adopt-envoy-data-plane.md)) |
 | **Search** | OpenSearch | Elasticsearch | Apache 2.0, AWS-free |
 | **Secrets** | OpenBao (Vault API) | HashiCorp Vault, Infisical | MPL 2.0, audit included, Vault API kept ([ADR-075](./adr-075-secrets-backend-openbao.md)) |
 
@@ -162,7 +161,7 @@ This directory contains architectural decisions for STOA Platform.
 |-----------|-------------|
 | **Open Source first** | Avoid lock-in, contribute upstream |
 | **K8s-native** | Operators, CRDs, GitOps |
-| **Right tool for the job** | Envoy for L4/L7 proxy, Rust for authz/MCP, PostgreSQL for ACID |
+| **Right tool for the job** | Rust for the data plane, PostgreSQL for ACID |
 | **Self-hosted possible** | No mandatory SaaS dependency |
 | **Permissive license** | Apache 2.0, MIT — avoid GPL, SSPL |
 | **Cloud-agnostic** | No mandatory managed service |

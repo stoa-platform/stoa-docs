@@ -41,8 +41,8 @@ STOA est une passerelle API et une plateforme de gestion cloud-native construite
 ┌──────────────────────────────────────────────────────────────┐
 │                    PLAN DE DONNÉES (On-Premise ou Cloud)      │
 │                                                              │
-│   STOA Gateway (Rust, maint.)   STOA Link (stoa-connect)     │
-│   • MCP & REST + ext_authz gRPC • Envoy xDS ADS (ADR-073)    │
+│   STOA Gateway (Rust)           STOA Link (stoa-connect)     │
+│   • MCP & REST + ext_authz gRPC • Envoy xDS ADS (option)     │
 │   • Rate Limiting & OPA         • webMethods / Kong          │
 │   • Politiques fail-closed      • Gravitee                   │
 │                                                              │

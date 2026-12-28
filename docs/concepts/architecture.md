@@ -97,7 +97,7 @@ The STOA data plane is a Rust gateway. An opt-in integration with upstream Envoy
 | Implementation | Rust (`Tokio` + `axum`) | Upstream Envoy + `stoa-connect` (Go xDS ADS) + Rust `ext_authz` gRPC |
 | Lifecycle | Production, in active development | Opt-in, partial, not on the roadmap |
 | Policy Engine | Signed Ed25519 policy bundles ([ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture)) + OPA | Envoy native filters (`cors`, `rate_limit`, `ip_filter`) + gRPC `ExtAuthzService` (JWT, `tenant_id`, audience/scopes & `DecisionEngine`; MCP tool permissions remain separate per [ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture)) |
-| Protocols | MCP (`POST /mcp`, `/mcp/sse`, opt-in `/mcp/ws`), REST, A2A | HTTP/1.1, HTTP/2, gRPC, MCP module behind Envoy |
+| Protocols | MCP (`POST /mcp`, `/mcp/sse`, opt-in `/mcp/ws`), REST, A2A | HTTP/1.1, HTTP/2, gRPC |
 
 **Delivered building blocks on `main`:**
 - **Rust `stoa-gateway`** handles MCP protocol sessions, REST contract routes, fail-closed tenant policy enforcement, and supervises an optional gRPC `envoy.service.auth.v3.Authorization` server (`ExtAuthzService`, enabled via `STOA_EXT_AUTHZ_GRPC_ADDR`, `STOA_EXT_AUTHZ_AUDIENCE`, and non-empty `STOA_EXT_AUTHZ_REQUIRED_SCOPES` in `prod`).
@@ -224,7 +224,7 @@ kubectl get pods -n stoa-system
 | Layer | Technology | Notes |
 |-------|------------|-------|
 | Control Plane | Python 3.11, FastAPI | Management API (`control-plane-api/`) |
-| Data Plane (current) | Rust, Tokio, axum | `stoa-gateway` (MCP + REST + `ext_authz` gRPC) |
+| Data Plane | Rust, Tokio, axum | `stoa-gateway` (MCP + REST + `ext_authz` gRPC) |
 | Data Plane (option) | Upstream Envoy + Go (`stoa-connect`) | Loopback mTLS xDS ADS + external services ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
 | Kubernetes Operator | Python, Kopf | `stoa-operator` (Beta, reconciles `GatewayInstance` / `GatewayBinding`) |
 | CLI & Link Agent | Go 1.25 | `stoactl` & `stoa-connect` (`stoa-go/`) |

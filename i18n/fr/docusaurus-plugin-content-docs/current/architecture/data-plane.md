@@ -8,17 +8,17 @@ keywords: [plan de données, Envoy, xDS, STOA Link, ext_authz, autorisation, val
 # Plan de données
 
 :::warning Envoy est une option, pas la cible
-Le plan de données de STOA est la [STOA Gateway](../concepts/gateway.md), en Rust. Depuis le 28/12/2026, Envoy n'est plus la cible ([ADR-073](./adr/adr-073-adopt-envoy-data-plane.md)). Cette page décrit l'intégration Envoy présente dans le dépôt, à activer explicitement. « Décidé » désigne ce que l'ADR-073 prévoyait avant cette date ; ces travaux ne sont pas sur la feuille de route.
+Le plan de données de STOA est la [STOA Gateway](../concepts/gateway.md), en Rust. Depuis le 28/12/2026, Envoy n'est plus la cible ([ADR-073](./adr/adr-073-adopt-envoy-data-plane.md)). Cette page décrit l'intégration Envoy présente dans le dépôt, à activer explicitement. « Décidé » désigne ce que l'ADR-073 prévoyait avant cette date ; ces travaux ne sont pas sur la feuille de route. L'ADR-070 s'applique toujours.
 :::
 
 Ce document décrit comment l'intégration Envoy optionnelle traite une requête. STOA est une plateforme souveraine d'API et d'intégration (iPaaS) dotée d'un module MCP ; l'[ADR-073](./adr/adr-073-adopt-envoy-data-plane.md) avait décidé que le plan de données utiliserait Envoy amont, configuré uniquement par xDS par STOA Link, la logique STOA s'exécutant dans des services externes appelés par Envoy. L'ADR-073 laisse ouverts le périmètre détaillé de l'iPaaS et plusieurs détails d'implémentation.
 
 Deux niveaux sont distingués tout au long du document :
 
-- **Décidé** — ce que l'ADR-073 et l'[ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture) fixaient comme cible avant le 28/12/2026.
+- **Décidé** — ce que l'ADR-073 fixait comme cible avant le 28/12/2026, et ce que fixe l'[ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture), qui s'applique toujours.
 - **Dans le dépôt** — ce que contient le dépôt public `stoa` à une révision épinglée ; chaque lien vers le code ci-dessous pointe vers cette révision.
 
-Aucun chiffre de performance ne figure ici. L'ADR-073 indique que toute affirmation de performance sur le plan de données Envoy viendra d'un benchmark exécuté selon la méthodologie de l'[ADR-049](./adr/adr-049-enterprise-ai-native-benchmark.md) ; les mesures réalisées sur l'ancienne passerelle maison ne sont pas reprises.
+Aucun chiffre de performance ne figure ici. L'ADR-073 indique que toute affirmation de performance sur le plan de données Envoy viendra d'un benchmark exécuté selon la méthodologie de l'[ADR-049](./adr/adr-049-enterprise-ai-native-benchmark.md) ; les mesures réalisées sur la passerelle Rust ne sont pas reprises.
 
 ## Composants
 
@@ -49,7 +49,7 @@ Décidé mais absent du dépôt à cette révision : la traduction UAC → xDS d
 
 ## Chaîne de traitement d'une requête
 
-Le diagramme représente l’implémentation de référence à la révision épinglée, pas la cible décidée.
+Le diagramme représente l’implémentation de référence à la révision épinglée, pas la conception prévue par l’ADR-073.
 
 ```mermaid
 sequenceDiagram
@@ -103,7 +103,7 @@ Les portées `gateway` et `tenant` s'étendent aux routes correspondantes ; la p
 
 ### Routage
 
-Chaque route activée devient une correspondance de préfixe sur son chemin (`path_prefix`, ou `/apis/{api_id}` par défaut) avec une entrée par méthode autorisée, et un cluster amont par route résolu par adresse statique ou par DNS strict. Un backend `https` reçoit un contexte TLS amont avec le SNI positionné sur l'hôte et le magasin d'autorités du système comme ancre de confiance ([constructeur d'instantanés][snapshot]). Les positions `edge-mcp`, `proxy`, `sidecar` et `shadow` de l'[ADR-024](./adr/adr-024-gateway-unified-modes.md) deviennent des profils de configuration générés par STOA plus l'ensemble des services STOA déployés (ADR-073 §8) ; dans le dépôt, le serveur ADS sert un seul nœud vérifié.
+Chaque route activée devient une correspondance de préfixe sur son chemin (`path_prefix`, ou `/apis/{api_id}` par défaut) avec une entrée par méthode autorisée, et un cluster amont par route résolu par adresse statique ou par DNS strict. Un backend `https` reçoit un contexte TLS amont avec le SNI positionné sur l'hôte et le magasin d'autorités du système comme ancre de confiance ([constructeur d'instantanés][snapshot]). Les positions `edge-mcp`, `proxy`, `sidecar` et `shadow` de l'[ADR-024](./adr/adr-024-gateway-unified-modes.md) devaient devenir des profils de configuration générés par STOA plus l'ensemble des services STOA déployés (ADR-073 §8) ; dans le dépôt, le serveur ADS sert un seul nœud vérifié.
 
 ## Comportement en cas de panne
 

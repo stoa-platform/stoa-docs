@@ -73,7 +73,7 @@ The [Go Envoy adapter](https://github.com/stoa-platform/stoa/blob/639e8b9a221769
 - [Multi-gateway orchestration decision](./adr/adr-004-gateway-adapter-pattern.md)
 - [Gateway adapter decision](./adr/adr-035-gateway-adapter-pattern.md)
 - [Single deployment path](./adr/adr-059-simplified-deployment-sse.md)
-- [Envoy data plane decision](./adr/adr-073-adopt-envoy-data-plane.md)
+- [Envoy data plane decision (target withdrawn)](./adr/adr-073-adopt-envoy-data-plane.md)
 - [Hybrid gateway adapter guide: bring your own gateway](../guides/hybrid-gateway-adapter.md)
 - [Companion usage](../guides/companion-usage.md) — `POST /authz` next to a host. Separate from these management-API adapters. GitOps sync of a third-party gateway remains `stoa-connect`.
 

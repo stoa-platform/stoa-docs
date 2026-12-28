@@ -73,7 +73,7 @@ L’[adaptateur Go Envoy](https://github.com/stoa-platform/stoa/blob/639e8b9a221
 - [Décision d'orchestration multi-passerelles](./adr/adr-004-gateway-adapter-pattern.md)
 - [Décision sur les adaptateurs de passerelle](./adr/adr-035-gateway-adapter-pattern.md)
 - [Chemin de déploiement unique](./adr/adr-059-simplified-deployment-sse.md)
-- [Décision sur le plan de données Envoy](./adr/adr-073-adopt-envoy-data-plane.md)
+- [Décision sur le plan de données Envoy (cible retirée)](./adr/adr-073-adopt-envoy-data-plane.md)
 - [Guide de l'adaptateur de passerelle hybride : apportez votre propre passerelle](../guides/hybrid-gateway-adapter.md)
 - [Usage du compagnon](../guides/companion-usage.md) — `POST /authz` à côté d'un hôte. Distinct de ces adaptateurs d'API de gestion. La synchro GitOps d'une passerelle tierce reste `stoa-connect`.
 

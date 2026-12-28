@@ -24,7 +24,7 @@ STOA Platform suit une architecture **cloud-native** déployée sur Kubernetes (
 | Zone | Niveau de Confiance | Composants |
 |------|---------------------|------------|
 | **Externe** | Non fiable | Clients API, Agents IA (Claude.ai, clients MCP), Interfaces Web |
-| **DMZ** | Semi-fiable | Contrôleur Ingress, STOA Gateway (Rust), Envoy + STOA Link xDS ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
+| **DMZ** | Semi-fiable | Contrôleur Ingress, STOA Gateway (Rust), Envoy + STOA Link xDS en option ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
 | **Interne** | Fiable | API Control Plane, `stoa-operator`, Keycloak, Couche de Données |
 
 ### Composants Principaux

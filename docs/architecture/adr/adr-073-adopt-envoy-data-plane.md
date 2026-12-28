@@ -2,7 +2,7 @@
 sidebar_position: 73
 title: "ADR-073: Adopt Envoy as the STOA Data Plane"
 sidebar_label: "ADR-073: Envoy Data Plane"
-description: "STOA builds on upstream Envoy for its data plane instead of the in-house Rust gateway. Envoy is configured only through xDS served by STOA Link; STOA logic runs in external services called by Envoy, with the MCP module behind Envoy."
+description: "Envoy target withdrawn on 2026-12-28: the data plane stays the STOA Gateway, in Rust. Original decision: STOA builds on upstream Envoy for its data plane instead of the in-house Rust gateway. Envoy is configured only through xDS served by STOA Link; STOA logic runs in external services called by Envoy, with the MCP module behind Envoy."
 keywords: [ADR, Envoy, data plane, xDS, STOA Link, STOA Gateway, MCP, ext_authz, ext_proc, sovereign, architecture decision]
 ---
 
@@ -57,7 +57,7 @@ The decision was taken on 2026-10-22, its structural choices were settled on 202
 
 > **Amendment — 2026-12-28 (Envoy target withdrawn, decision of Christophe Aboulicam, 2026-12-28):** On 2026-12-28, Christophe Aboulicam decided that Envoy is no longer the target data plane of STOA. The STOA data plane stays the **STOA Gateway**, in Rust.
 >
-> **Reason.** Envoy was chosen mainly to meet the expectations of large organisations. No current need calls for it, and a single Rust gateway is easier for outside contributors to work on. Envoy may be offered later as an option if a customer needs it; it is not on the roadmap.
+> **Reason.** A single Rust gateway is easier for outside contributors to work on. Envoy may be offered later as an option if a customer needs it; it is not on the roadmap.
 >
 > **What this amendment replaces.** It withdraws the central decision of this record, and every statement in it, or in its earlier amendments, that presents Envoy as the target data plane. Decision §9 ("The STOA Gateway (Rust) enters maintenance") no longer applies.
 >

@@ -90,7 +90,8 @@ To keep architectural changes transparent, items listed on earlier roadmaps that
 | **Pingora Connection Engine** (embedded Rust pool) | **Superseded** | Added behind the `pingora` Cargo feature in `stoa-gateway` ([#1801](https://github.com/stoa-platform/stoa/pull/1801), [ADR-058](/docs/architecture/adr/adr-058-pingora-integration)). Superseded by [ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane) in October 2026. The Envoy target of that record was withdrawn in December 2026; the future of this pool will be settled by the ADR that replaces it. |
 | **eBPF Kernel-Level HTTP Parsing & UAC Enforcement** | **Not planned** | Prototype crates (`stoa-ebpf/`) remain in the repository for research, but kernel-level HTTP and policy evaluation are excluded from the data-plane roadmap. |
 | **Envoy as the Target Data Plane** | **Withdrawn** | The data plane stays the Rust gateway, which is easier for outside contributors to work on. Envoy may be offered as an option if a customer needs it ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)). |
-| **In-Process WebAssembly (Wasm) Gateway Plugins** | **Not planned** | Loading Wasm, Lua, or custom in-process filters is not planned. |
+| **In-Process WebAssembly (Wasm) Gateway Plugins** | **Not planned** | Loading Wasm plugins or other custom code into the gateway process is not planned. |
+| **Envoy-Based Proxy, Shadow & VM Packaging** | **Withdrawn** | These items relied on the Envoy target. Completing the `proxy` and `shadow` modes in the Rust gateway is not scheduled ([Gateway modes](/docs/guides/gateway-modes)). |
 | **Separate Rust Sidecar Product ("STOA Link" runtime)** | **Superseded** | Merged with `stoa-connect` into a single Go on-site agent (**STOA Link**) ([ADR-057](/docs/architecture/adr/adr-057-product-lineup-gateway-link-connect), [ADR-073 §7](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)). |
 
 ---
