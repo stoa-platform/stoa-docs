@@ -25,7 +25,7 @@ STOA Platform has naming confusion between two gateway components:
 - `mcp-gateway/` (Python/FastAPI) — original implementation, now archived (Feb 2026)
 - `stoa-gateway/` (Rust/Axum) — production since Feb 2026
 
-This creates cognitive load for contributors and users. Even the project creator forgot the distinction. This is day-0 technical debt before having a single customer.
+This creates cognitive load for contributors and users. Even the project creator forgot the distinction. This is technical debt to fix early.
 
 ### The Problem
 
