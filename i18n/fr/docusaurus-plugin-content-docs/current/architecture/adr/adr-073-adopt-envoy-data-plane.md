@@ -8,6 +8,10 @@ keywords: [ADR, Envoy, plan de données, xDS, STOA Link, STOA Gateway, MCP, ext_
 
 # ADR-073 : Adopter Envoy comme plan de données de STOA
 
+:::warning Cible Envoy retirée le 2026-12-28
+Envoy n'est plus le plan de données cible de STOA. Le plan de données reste la STOA Gateway, en Rust. Voir l'amendement du 2026-12-28. Le texte placé après les amendements est conservé à titre d'historique, jusqu'à ce qu'un nouvel ADR remplace cet enregistrement.
+:::
+
 :::info Acceptée — points ouverts
 La décision a été prise le 2026-10-22, ses choix structurants ont été tranchés le 2026-10-23 et l'enregistrement a été accepté le 2026-10-25. Les points marqués **[À confirmer]** sont des détails de mise en œuvre encore ouverts ; ils ne changent pas la décision.
 :::
@@ -39,7 +43,7 @@ La décision a été prise le 2026-10-22, ses choix structurants ont été tranc
 > - **Alignement avec la réécriture Rust du plan de contrôle.** Les changements du contrat entre le plan de contrôle et la passerelle Rust faits pendant la dérogation doivent rester compatibles avec la réécriture Rust du plan de contrôle et avec le chemin Envoy servi par STOA Link.
 > - **Releases.** La règle « aucune promotion sans recette réelle sur les digests » s'applique à chaque release pendant la dérogation.
 
-> **Amendement — 2026-12-25 (levée du gel fonctionnel de la passerelle Rust, jalons Inbound redatés, décision de Christophe Aboulicam du 2026-12-25) :** Le 2026-12-25, Christophe Aboulicam a décidé de lever le gel fonctionnel de la STOA Gateway (Rust) et de fixer de nouvelles dates pour les jalons Inbound. Cet amendement ne change pas la décision de cet enregistrement : Envoy avec STOA Link reste le plan de données cible à terme.
+> **Amendement — 2026-12-25 (levée du gel fonctionnel de la passerelle Rust, jalons Inbound redatés, décision de Christophe Aboulicam du 2026-12-25) :** Le 2026-12-25, Christophe Aboulicam a décidé de lever le gel fonctionnel de la STOA Gateway (Rust) et de fixer de nouvelles dates pour les jalons Inbound.
 >
 > **Levée du gel fonctionnel.** Le développement fonctionnel et la maintenance continue de la STOA Gateway (Rust), répertoire `stoa-gateway/` du dépôt `stoa-platform/stoa`, reprennent. La restriction « Correctifs de sécurité uniquement » de la Décision §9 ne s'applique plus.
 >
@@ -51,13 +55,26 @@ La décision a été prise le 2026-10-22, ses choix structurants ont été tranc
 > - Jalon **M3** : 2027-02-19.
 > - **Démo sponsor / RSSI** : semaine du 2027-02-22.
 
+> **Amendement — 2026-12-28 (cible Envoy retirée, décision de Christophe Aboulicam du 2026-12-28) :** Le 2026-12-28, Christophe Aboulicam a décidé qu'Envoy n'est plus le plan de données cible de STOA. Le plan de données de STOA reste la **STOA Gateway**, en Rust.
+>
+> **Ce que cet amendement remplace.** Il retire la décision centrale de cet enregistrement, et toute mention, ici ou dans ses amendements antérieurs, qui présente Envoy comme le plan de données cible. La Décision §9, qui place la STOA Gateway (Rust) en maintenance, ne s'applique plus.
+>
+> **Inbound.** Les dates fixées le 2026-12-25 ne changent pas. La conception d'Inbound décrite ici s'appuie sur Envoy ; elle est à redéfinir pour la passerelle Rust.
+>
+> **Points encore ouverts.** Cet amendement ne tranche pas les points ci-dessous. Un nouvel ADR les tranchera et remplacera cet enregistrement :
+>
+> - le rôle de STOA Link et du chemin de configuration xDS ;
+> - le code Envoy déjà fusionné ;
+> - les décisions de cet enregistrement qui ne dépendent pas d'Envoy ;
+> - les ADR que cet enregistrement remplace ou amende.
+
 ## Métadonnées
 
 | Champ | Valeur |
 |-------|--------|
-| **Statut** | ✅ Acceptée — gel fonctionnel de la passerelle Rust (§9) levé (amendement du 2026-12-25, qui remplace la date de fin fixée par l'amendement du 2026-12-14) |
+| **Statut** | ✅ Acceptée — cible Envoy retirée, le plan de données reste la STOA Gateway en Rust (amendement du 2026-12-28) ; ADR de remplacement à écrire |
 | **Date** | 2026-10-22 |
-| **Mise à jour** | 2026-10-23 — décisions structurantes intégrées (lieu d'exécution de la logique STOA, acheminement de la configuration, éditions, sens de « Link », sort des ADR-024 et ADR-034) ; 2026-10-25 — acceptée ; 2026-12-14 — amendement : dérogation temporaire au §9 (date de fin décidée par le CEO le 2026-12-14) ; 2026-12-25 — amendement : gel fonctionnel de la passerelle Rust levé, jalons Inbound redatés |
+| **Mise à jour** | 2026-10-23 — décisions structurantes intégrées (lieu d'exécution de la logique STOA, acheminement de la configuration, éditions, sens de « Link », sort des ADR-024 et ADR-034) ; 2026-10-25 — acceptée ; 2026-12-14 — amendement : dérogation temporaire au §9 (date de fin décidée par le CEO le 2026-12-14) ; 2026-12-25 — amendement : gel fonctionnel de la passerelle Rust levé, jalons Inbound redatés ; 2026-12-28 — amendement : cible Envoy retirée |
 | **Décideurs** | Christophe Aboulicam |
 | **Remplace** | [ADR-034](./adr-034-python-rust-migration.md), [ADR-058](./adr-058-pingora-integration.md) |
 | **Amende** | [ADR-024](./adr-024-gateway-unified-modes.md) (reste ✅ Acceptée, « Amended by ADR-073 (2026-10-23) ») |
@@ -321,7 +338,8 @@ Relecture en Council selon l'ADR-061, puis approbation par le décideur. Pas enc
 | 2026-10-23 | Placement des politiques : adaptateur `ext_authz` devant la logique existante, politiques en trois niveaux, quotas consommateur en v1 ; comportement explicite en cas de panne d'`ext_authz` (Décision §10) | Christophe Aboulicam |
 | 2026-10-25 | Renumérotée ADR-073 (le numéro 072 était déjà utilisé) ; enregistrement accepté | Christophe Aboulicam |
 | 2026-12-14 | Dérogation temporaire au §9 : développement fonctionnel de la passerelle Rust prolongé, limité aux fonctions API/MCP nécessaires à la certification et à la recette sur les digests ; date de fin 2026-12-20 décidée par le CEO le 2026-12-14 | Christophe Aboulicam |
-| 2026-12-25 | Gel fonctionnel de la passerelle Rust levé : le développement fonctionnel et la maintenance continue reprennent, en remplacement de la date de fin du 2026-12-20 et de l'exigence d'un nouvel ADR ; Envoy avec STOA Link reste le plan de données cible ; Inbound redaté : M2 2027-01-22, M3 2027-02-19, démo sponsor / RSSI la semaine du 2027-02-22 | Christophe Aboulicam |
+| 2026-12-25 | Gel fonctionnel de la passerelle Rust levé : le développement fonctionnel et la maintenance continue reprennent, en remplacement de la date de fin du 2026-12-20 et de l'exigence d'un nouvel ADR ; Inbound redaté : M2 2027-01-22, M3 2027-02-19, démo sponsor / RSSI la semaine du 2027-02-22 | Christophe Aboulicam |
+| 2026-12-28 | Envoy n'est plus le plan de données cible ; le plan de données reste la STOA Gateway en Rust ; ADR de remplacement à écrire | Christophe Aboulicam |
 
 Les numéros d'ADR 069 à 072 sont réservés.
 
