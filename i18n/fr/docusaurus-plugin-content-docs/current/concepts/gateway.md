@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: "Modes de déploiement de la passerelle STOA"
-description: "Découvrez les modes de déploiement de STOA Gateway (edge-mcp, sidecar, proxy, shadow) et la transition du plan de données vers Envoy (ADR-073)."
+description: "Découvrez les modes de déploiement de STOA Gateway (edge-mcp, sidecar, proxy, shadow) et son intégration Envoy optionnelle."
 keywords: [STOA, passerelle, modes de déploiement, edge-mcp, sidecar, proxy, Envoy, ext_authz, concepts, passerelle API]
 ---
 
@@ -11,8 +11,8 @@ keywords: [STOA, passerelle, modes de déploiement, edge-mcp, sidecar, proxy, En
 
 STOA Gateway (`stoa-gateway/`, Rust/Tokio/axum) est le runtime de passerelle AI-native unifié en production depuis février 2026. Il expose quatre profils `STOA_GATEWAY_MODE` ([ADR-024](../architecture/adr/adr-024-gateway-unified-modes)) ainsi qu'un écouteur gRPC `ExtAuthzService` optionnel pour Envoy.
 
-:::info Évolution du plan de données (ADR-073)
-Dans le cadre d'[ADR-073 : Adoption d'Envoy comme plan de données principal](../architecture/adr/adr-073-adopt-envoy-data-plane), `stoa-gateway` est en **Production / Maintenance** tandis que les fonctions de proxy L4/L7 convergent vers **Envoy** upstream configuré via **STOA Link** (`stoa-connect` en ADS mTLS loopback) et autorisé par le serveur gRPC `ExtAuthzService` intégré à `stoa-gateway` (`STOA_EXT_AUTHZ_GRPC_ADDR`, `STOA_EXT_AUTHZ_AUDIENCE` et `STOA_EXT_AUTHZ_REQUIRED_SCOPES` non vide en `prod`). La parité complète des politiques et la bascule de topologie par défaut sont en cours ([Architecture du plan de données](../architecture/data-plane)).
+:::info Plan de données : Rust, avec Envoy en option
+`stoa-gateway` est le plan de données de STOA et il est en développement actif. Envoy n'est plus la cible depuis le 28/12/2026 ([ADR-073](../architecture/adr/adr-073-adopt-envoy-data-plane)). Une intégration existe, à activer explicitement : **STOA Link** configure Envoy upstream par ADS mTLS loopback, et le serveur gRPC `ExtAuthzService` de `stoa-gateway` autorise les requêtes (`STOA_EXT_AUTHZ_GRPC_ADDR`, `STOA_EXT_AUTHZ_AUDIENCE` et `STOA_EXT_AUTHZ_REQUIRED_SCOPES` non vide en `prod`). Voir [Architecture du plan de données](../architecture/data-plane).
 :::
 
 ## Vision architecturale
@@ -25,8 +25,8 @@ flowchart TB
         direction LR
         EM["STOA_GATEWAY_MODE=edge-mcp<br/>✅ Production (+ ext_authz gRPC optionnel)"]
         SC["STOA_GATEWAY_MODE=sidecar<br/>Compagnon HTTP /authz"]
-        PX["STOA_GATEWAY_MODE=proxy<br/>Socle → Cible Envoy xDS (ADR-073)"]
-        SH["STOA_GATEWAY_MODE=shadow<br/>Socle → Cible mirroring Envoy"]
+        PX["STOA_GATEWAY_MODE=proxy<br/>Socle"]
+        SH["STOA_GATEWAY_MODE=shadow<br/>Socle"]
     end
 
     GW --- modes
@@ -40,7 +40,7 @@ flowchart TB
 
 ### Mode Edge-MCP (défaut actuel)
 
-**Statut** : ✅ Production (Maintenance selon [ADR-073](../architecture/adr/adr-073-adopt-envoy-data-plane))
+**Statut** : ✅ Production, en développement actif
 
 Le mode principal pour l'intégration des agents IA via le Model Context Protocol (MCP) et les routes REST pilotées par contrat.
 
@@ -93,7 +93,7 @@ Client → passerelle hôte → POST /authz → stoa-gateway (sidecar)
 
 ### Mode Proxy
 
-**Statut** : Socle Rust présent ; proxy API L7 complet ciblé sur Envoy upstream via xDS ([ADR-073 §8](../architecture/adr/adr-073-adopt-envoy-data-plane))
+**Statut** : Socle Rust présent ; pas encore un proxy L7 complet
 
 Profil de passerelle API classique pour les flux REST/gRPC greenfield avec application complète des politiques.
 
@@ -104,13 +104,13 @@ Profil de passerelle API classique pour les flux REST/gRPC greenfield avec appli
 
 **Capacités et trajectoire** :
 - `stoa-gateway` sert déjà des routes de contrats dynamiques (`POST /admin/contracts`) et des backends proxy API en mode `edge-mcp`
-- Selon [ADR-073 §8](../architecture/adr/adr-073-adopt-envoy-data-plane), le mode `proxy` autonome correspond à un profil listener/cluster Envoy réconcilié par xDS avec contrôle `ExtAuthzService` gRPC
+- Le mode `proxy` autonome n'est pas raccordé de bout en bout ; aucune date d'achèvement n'est fixée
 
 ---
 
 ### Mode Shadow {#shadow-mode}
 
-**Statut** : ⏸️ Socle de capture Rust présent ; mirroring de trafic en production ciblé sur Envoy ([ADR-073 §8](../architecture/adr/adr-073-adopt-envoy-data-plane)) sous réserve de revue sécurité
+**Statut** : ⏸️ Socle de capture Rust présent ; pas de mirroring de trafic en production ; revue sécurité à venir
 
 Observation passive du trafic pour la découverte d'API legacy et la génération de contrats UAC sans modifier les réponses en ligne.
 
@@ -178,15 +178,15 @@ Voir la [Référence des CRD Kubernetes](../reference/crds) pour les cinq CRD (`
 |--------|---------|
 | Répertoire | `stoa-gateway/` |
 | Langage & Runtime | Rust (stable), Tokio + axum + tonic |
-| Cycle de vie | Production / Maintenance ([ADR-073](../architecture/adr/adr-073-adopt-envoy-data-plane)) |
+| Cycle de vie | Production, en développement actif |
 | Mode actif principal | `edge-mcp` (avec écouteur gRPC `ExtAuthzService` optionnel) |
 | Mode compagnon | `sidecar` HTTP `POST /authz` ([Usage du compagnon](../guides/companion-usage.md)) |
-| Proxy & Shadow cibles | Envoy upstream via `stoa-connect` xDS ADS ([ADR-073](../architecture/adr/adr-073-adopt-envoy-data-plane)) |
+| Proxy & Shadow | Socle Rust, incomplet |
 
 ## Documentation associée
 
 - [Architecture du plan de données](../architecture/data-plane)
-- [ADR-073 : Adoption d'Envoy comme plan de données principal](../architecture/adr/adr-073-adopt-envoy-data-plane)
+- [ADR-073 : plan de données Envoy (cible retirée)](../architecture/adr/adr-073-adopt-envoy-data-plane)
 - [Usage du compagnon](../guides/companion-usage.md)
 - [ADR-024 : Architecture unifiée de la passerelle](../architecture/adr/adr-024-gateway-unified-modes)
 - [Référence API de la passerelle MCP](../api/mcp-gateway)

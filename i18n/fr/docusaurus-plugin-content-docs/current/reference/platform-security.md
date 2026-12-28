@@ -7,13 +7,13 @@ description: Référence sourcée sur la gestion des vulnérabilités, l'authent
 
 ## Objectif et public concerné
 
-Cette référence aide les architectes et les responsables de la sécurité à évaluer **STOA — Sovereign iPaaS — API & integration platform**, avec un module MCP. Elle distingue les contrôles implémentés de l'architecture cible et présente les éléments vérifiables disponibles.
+Cette référence aide les architectes et les responsables de la sécurité à évaluer **STOA — Sovereign iPaaS — API & integration platform**, avec un module MCP. Elle distingue les contrôles implémentés de l'intégration Envoy optionnelle et présente les éléments vérifiables disponibles.
 
 ## Sources et périmètre architectural
 
 Les liens vers le code ci-dessous ciblent une révision précise du dépôt. Les ADR publiés décrivent des décisions ; ils n'attestent pas d'un déploiement.
 
-L'[ADR-073](../architecture/adr/adr-073-adopt-envoy-data-plane.md) décide que le data plane utilise Envoy upstream, configuré par xDS via STOA Link, avec l'autorisation dans des services externes et le module MCP derrière Envoy. Link implémente ADS en boucle locale avec mTLS lorsque le mode Envoy est activé. Le [plan de données](../architecture/data-plane.md) décrit cette implémentation et les travaux restants. Le code Rust cité sur cette page concerne la passerelle maintenue.
+Le data plane est la STOA Gateway, en Rust. Envoy n'est plus la cible depuis le 28/12/2026 ([ADR-073](../architecture/adr/adr-073-adopt-envoy-data-plane.md)) ; STOA Link conserve un mode Envoy à activer explicitement, avec ADS en boucle locale et mTLS, décrit dans la page [plan de données](../architecture/data-plane.md). Le code Rust cité sur cette page concerne la STOA Gateway.
 
 ## Gestion des vulnérabilités
 
@@ -38,13 +38,13 @@ Les contrôles suivants sont configurés dans le dépôt source ; leur configura
 
 La [politique de sécurité][policy] identifie Keycloak comme fournisseur OIDC. Dans l'API du control plane, les [dépendances d'authentification][api-auth] vérifient les signatures RS256 avec la clé publique du realm Keycloak, valident l'émetteur et les claims de durée de validité, puis vérifient l'audience dans un ensemble accepté qui conserve des audiences de compatibilité. Le [code RBAC][rbac] définit les rôles d'administrateur de plateforme, d'administrateur de tenant, de DevOps et de lecteur, et applique les décisions d'accès aux tenants.
 
-Le [validateur JWT][jwt] de la passerelle Rust maintenue utilise les clés OIDC et valide la signature, l'émetteur, la durée de validité et l'audience. Les points d'entrée MCP disposent d'un chemin explicite de validation de l'audience de la ressource.
+Le [validateur JWT][jwt] de la STOA Gateway utilise les clés OIDC et valide la signature, l'émetteur, la durée de validité et l'audience. Les points d'entrée MCP disposent d'un chemin explicite de validation de l'audience de la ressource.
 
 ### mTLS et jetons liés aux certificats
 
 La passerelle Rust contient un [middleware d'extraction des certificats et de vérification de liaison][mtls] et une [configuration mTLS][mtls-config]. Elle peut recevoir les métadonnées de certificat d'un terminateur TLS et comparer l'empreinte du certificat au claim JWT `cnf.x5t#S256`. Ce contrôle dépend de la configuration : mTLS est désactivé par défaut, les routes obligatoires sont configurables et une liste vide de proxies de confiance accepte toutes les sources. Une revue de déploiement doit donc examiner le terminateur et la configuration de confiance des proxies, ainsi que la vérification du jeton.
 
-L'[ADR-039](../architecture/adr/adr-039-mtls-cert-bound-tokens.md) décrit la conception de la liaison au certificat. Pour la cible Envoy, l'[ADR-073](../architecture/adr/adr-073-adopt-envoy-data-plane.md), section 5, laisse à vérifier le support natif des jetons liés aux certificats et de DPoP ; les vérifications absentes relèvent du service d'autorisation externe. L'emplacement de la terminaison TLS et l'assainissement des en-têtes de certificat restent également ouverts dans cette décision.
+L'[ADR-039](../architecture/adr/adr-039-mtls-cert-bound-tokens.md) décrit la conception de la liaison au certificat. Pour l'option Envoy, l'[ADR-073](../architecture/adr/adr-073-adopt-envoy-data-plane.md), section 5, laisse à vérifier le support natif des jetons liés aux certificats et de DPoP ; les vérifications absentes relèvent du service d'autorisation externe. L'emplacement de la terminaison TLS et l'assainissement des en-têtes de certificat restent également ouverts dans cette décision.
 
 ## Démarche de test d'intrusion et limites des preuves
 
@@ -56,13 +56,13 @@ Pour une revue d'architecture, utiliser ce document comme exemple traçable du r
 2. Relier le contrôle proposé à sa décision de durcissement et à son implémentation.
 3. Examiner les tests associés, les exigences de configuration et les conditions de retour arrière.
 
-Ces étapes de revue résument la démarche de l'ADR. Celui-ci constitue une preuve historique, et non un rapport de test indépendant de la version actuelle ou de la cible Envoy. Cette page ne fournit aucun nouveau résultat de test, taux de réussite, niveau d'assurance ou affirmation d'un programme récurrent de tests d'intrusion externes.
+Ces étapes de revue résument la démarche de l'ADR. Celui-ci constitue une preuve historique, et non un rapport de test indépendant de la version actuelle ou de l'option Envoy. Cette page ne fournit aucun nouveau résultat de test, taux de réussite, niveau d'assurance ou affirmation d'un programme récurrent de tests d'intrusion externes.
 
 ## Voir aussi
 
 - [Configuration de sécurité](./security-configuration.md)
 - [Permissions RBAC](./rbac-permissions.md)
-- [Décision sur le data plane Envoy](../architecture/adr/adr-073-adopt-envoy-data-plane.md)
+- [Décision sur le data plane Envoy (cible retirée)](../architecture/adr/adr-073-adopt-envoy-data-plane.md)
 
 [policy]: https://github.com/stoa-platform/stoa/blob/4290bb39fe57de7516c46ea675a5c90ce4ed13f8/SECURITY.md
 [scan]: https://github.com/stoa-platform/stoa/blob/4290bb39fe57de7516c46ea675a5c90ce4ed13f8/.github/workflows/security-scan.yml

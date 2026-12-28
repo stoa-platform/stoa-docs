@@ -151,8 +151,7 @@ Ce répertoire contient les décisions architecturales structurantes de la Plate
 | **Observabilité** | Prometheus + Grafana + OpenSearch + Tempo | Datadog, ELK | Open source, natif K8s, OTLP |
 | **GitOps** | ArgoCD | Flux, Jenkins | UI, multi-cluster ([ADR-007](./adr-007-gitops-argocd.md)) |
 | **Agent sur site & xDS** | STOA Link (`stoa-connect`, Go) | Push sur mesure | SSE sortant, adaptateurs passerelles & ADS mTLS loopback ([ADR-057](./adr-057-product-lineup-gateway-link-connect.md), [ADR-059](./adr-059-simplified-deployment-sse.md)) |
-| **Plan de données (cible)** | STOA Gateway (Rust/Tokio/axum) | Envoy upstream | Cible Envoy retirée le 2026-12-28 ([ADR-073](./adr-073-adopt-envoy-data-plane.md)) |
-| **Plan de données (actuel)** | STOA Gateway (Rust/Tokio/axum) | Prototype Python | Production, en développement actif + `ExtAuthzService` gRPC ([ADR-073](./adr-073-adopt-envoy-data-plane.md)) |
+| **Plan de données** | STOA Gateway (Rust/Tokio/axum) | Envoy upstream, prototype Python | Production, en développement actif ; Envoy est une option et n'est plus la cible ([ADR-073](./adr-073-adopt-envoy-data-plane.md)) |
 | **Recherche** | OpenSearch | Elasticsearch | Apache 2.0, sans AWS |
 | **Secrets** | OpenBao (API Vault) | HashiCorp Vault, Infisical | MPL 2.0, audit inclus, API Vault conservée ([ADR-075](./adr-075-secrets-backend-openbao.md)) |
 
@@ -162,7 +161,7 @@ Ce répertoire contient les décisions architecturales structurantes de la Plate
 |----------|-------------|
 | **Open Source d'abord** | Éviter le lock-in, contribuer en amont |
 | **Natif K8s** | Opérateurs, CRDs, GitOps |
-| **Le bon outil pour le bon usage** | Envoy pour le proxy L4/L7, Rust pour authz/MCP, PostgreSQL pour l'ACID |
+| **Le bon outil pour le bon usage** | Rust pour le plan de données, PostgreSQL pour l'ACID |
 | **Auto-hébergement possible** | Aucune dépendance SaaS obligatoire |
 | **Licence permissive** | Apache 2.0, MIT — éviter GPL, SSPL |
 | **Cloud-agnostique** | Aucun service managé obligatoire |

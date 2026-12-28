@@ -6,7 +6,7 @@ description: "Comment STOA planifie les évolutions, vérifie la non-régression
 
 # Processus de livraison
 
-Ce document décrit les preuves disponibles dans les dépôts pour la livraison de STOA, plateforme souveraine d’API et d’intégration avec un module MCP. La [décision relative au data plane Envoy](./adr/adr-073-adopt-envoy-data-plane.md), acceptée, définit la cible : le data plane utilise Envoy amont, la configuration arrive par STOA Link via xDS et le module MCP fonctionne derrière Envoy. L’ADR recense aussi des détails d’implémentation ouverts ; son acceptation ne prouve pas que tous ses éléments ont été livrés.
+Ce document décrit les preuves disponibles dans les dépôts pour la livraison de STOA, plateforme souveraine d’API et d’intégration avec un module MCP. Le data plane est la STOA Gateway, en Rust ; la cible Envoy de l’[ADR-073](./adr/adr-073-adopt-envoy-data-plane.md) a été retirée le 28/12/2026 et un ADR de remplacement est à écrire. L’acceptation d’une décision ne prouve pas que tous ses éléments ont été livrés.
 
 ## Cycles de planification et parcours de livraison
 
@@ -29,7 +29,7 @@ L’[ADR-031](./adr/adr-031-ci-cd-reusable-workflow-architecture.md) décrit l�
 | --- | --- |
 | [CI Python][python-ci] et [orchestrateur API][api-ci] | Ruff, mypy, pytest et couverture ; l’API dispose aussi de tests d’intégration utilisant PostgreSQL. |
 | [CI Node][node-ci] | Lint, formatage si présent, tests (avec couverture si demandée) et build si activé par l’appelant. |
-| [CI Rust][rust-ci] | Formatage, Clippy et tests ; la couverture et son seuil configuré sont contrôlés sur les pushes de main et les exécutions planifiées. Ces éléments prouvent les contrôles du composant testé, pas l’achèvement de la migration Envoy. |
+| [CI Rust][rust-ci] | Formatage, Clippy et tests ; la couverture et son seuil configuré sont contrôlés sur les pushes de main et les exécutions planifiées. Ces éléments prouvent les contrôles du composant testé, pas ceux des autres composants. |
 | [Regression Guard][regression] | Détecte les pull requests correctives et recherche des changements de tests de régression. Le workflow prévoit des exemptions explicites, dont les corrections limitées à la documentation/configuration et un label de dérogation. |
 | [CI Gate][gate] et [script d’agrégation][aggregate] | Détectent les composants modifiés, exécutent leurs workflows et agrègent les résultats. La détection et la sécurité doivent réussir ; les composants sélectionnés doivent réussir et les autres être ignorés. Un résultat absent ou incohérent provoque un échec. Le gate contrôle aussi l’épinglage des images. |
 

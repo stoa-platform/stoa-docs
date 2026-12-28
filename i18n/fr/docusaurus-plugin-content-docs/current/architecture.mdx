@@ -24,14 +24,14 @@ STOA Platform suit une architecture **cloud-native** déployée sur Kubernetes (
 | Zone | Niveau de Confiance | Composants |
 |------|---------------------|------------|
 | **Externe** | Non fiable | Clients API, Agents IA (Claude.ai, clients MCP), Interfaces Web |
-| **DMZ** | Semi-fiable | Contrôleur Ingress, STOA Gateway (Rust), Envoy + STOA Link xDS ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
+| **DMZ** | Semi-fiable | Contrôleur Ingress, STOA Gateway (Rust), Envoy + STOA Link xDS en option ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
 | **Interne** | Fiable | API Control Plane, `stoa-operator`, Keycloak, Couche de Données |
 
 ### Composants Principaux
 
 - **STOA Control Plane** — API de gestion Python 3.11 / FastAPI, contrats UAC, catalogue, 6 adaptateurs de passerelle (Kong, Gravitee, webMethods, Apigee, AWS API Gateway, Azure APIM — [ADR-035](/docs/architecture/adr/adr-035-gateway-adapter-pattern)) et émission d'artefacts de politiques signés Ed25519
-- **STOA Gateway (`stoa-gateway`)** — Runtime Rust/axum (Production / Maintenance selon [ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) : MCP `2025-11-25`, routes de contrats REST, politiques tenant fail-closed et `ExtAuthzService` gRPC optionnel
-- **Envoy upstream + STOA Link (`stoa-connect`)** — Plan de données L4/L7 cible via ADS mTLS loopback opt-in explicite ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)), aux côtés des adaptateurs de routes `stoa-connect` pour Kong, Gravitee et webMethods (la synchronisation des politiques par Link étant active pour webMethods et les filtres Envoy ADS v1, et refusée pour Kong/Gravitee)
+- **STOA Gateway (`stoa-gateway`)** — Runtime Rust/axum (production, en développement actif) : MCP `2025-11-25`, routes de contrats REST, politiques tenant fail-closed et `ExtAuthzService` gRPC optionnel
+- **Envoy upstream + STOA Link (`stoa-connect`)** — Intégration optionnelle via ADS mTLS loopback opt-in explicite, qui n'est pas le plan de données cible ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)), aux côtés des adaptateurs de routes `stoa-connect` pour Kong, Gravitee et webMethods (la synchronisation des politiques par Link étant active pour webMethods et les filtres Envoy ADS v1, et refusée pour Kong/Gravitee)
 - **Keycloak** — Realm unique `stoa`, groupes racine `/<tenant_id>`, OIDC/OAuth2 et claim JWT `tenant_id` vérifié ([ADR-074](/docs/architecture/adr/adr-074-tenant-model))
 
 ### Couche de Données
@@ -47,7 +47,7 @@ STOA Platform suit une architecture **cloud-native** déployée sur Kubernetes (
 
 Les décisions architecturales structurantes sont documentées dans l'[Index des ADR](/docs/architecture/adr) :
 
-- **[ADR-073 : Adoption d'Envoy comme plan de données principal](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)** — Envoy upstream + STOA Link xDS + services externes
+- **[ADR-073 : plan de données Envoy (cible retirée)](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)** — Envoy upstream + STOA Link xDS + services externes
 - **[ADR-074 : Realm Keycloak unique et groupes par tenant](/docs/architecture/adr/adr-074-tenant-model)** — Realm partagé `stoa`, groupes par tenant, filtrage `tenant_id`
 - **[ADR-075 : Socle de secrets — OpenBao via l'API Vault](/docs/architecture/adr/adr-075-secrets-backend-openbao)** — Coffre de secrets auto-hébergé MPL 2.0 via l'API HTTP Vault
 - **[ADR-070 : Posture fail-closed de la passerelle](/docs/architecture/adr/adr-070-gateway-fail-closed-posture)** — Application d'artefacts de politiques signés Ed25519 par tenant

@@ -7,13 +7,13 @@ description: Source-backed reference for vulnerability management, authenticatio
 
 ## Purpose and audience
 
-This reference helps architects and security reviewers assess **STOA — Sovereign iPaaS — API & integration platform**, with an MCP module. It separates implemented controls from the target architecture and records the evidence available for review.
+This reference helps architects and security reviewers assess **STOA — Sovereign iPaaS — API & integration platform**, with an MCP module. It separates implemented controls from the optional Envoy integration and records the evidence available for review.
 
 ## Sources and architecture scope
 
 The source links below pin implementation evidence to a repository revision. Published ADRs describe decisions; they are not deployment attestations.
 
-[ADR-073](../architecture/adr/adr-073-adopt-envoy-data-plane.md) decides that the data plane uses upstream Envoy, configured through xDS served by STOA Link, with authorization in external services and the MCP module behind Envoy. Link implements loopback mTLS ADS in opt-in Envoy mode. The [data plane status](../architecture/data-plane.md) describes that implementation and the remaining work. The Rust code cited on this page applies to the maintained gateway.
+The data plane is the STOA Gateway, in Rust. Envoy is no longer the target since 2026-12-28 ([ADR-073](../architecture/adr/adr-073-adopt-envoy-data-plane.md)); STOA Link keeps an opt-in Envoy mode with loopback mTLS ADS, described in the [data plane page](../architecture/data-plane.md). The Rust code cited on this page applies to the STOA Gateway.
 
 ## Vulnerability management
 
@@ -38,13 +38,13 @@ The following controls are configured in the source repository; configuration al
 
 The [security policy][policy] identifies Keycloak as the OIDC provider. In the control-plane API, [authentication dependencies][api-auth] verify RS256 signatures using the Keycloak realm public key, validate issuer and lifetime claims, then check the audience against an accepted set that still includes compatibility audiences. [RBAC code][rbac] defines the platform administrator, tenant administrator, DevOps, and viewer roles and enforces tenant access decisions.
 
-The maintained Rust gateway's [JWT validator][jwt] uses OIDC key material and validates signatures, issuer, lifetime, and audience. MCP entrypoints have an explicit resource-audience validation path.
+The STOA Gateway's [JWT validator][jwt] uses OIDC key material and validates signatures, issuer, lifetime, and audience. MCP entrypoints have an explicit resource-audience validation path.
 
 ### mTLS and certificate-bound tokens
 
 The Rust gateway contains [certificate extraction and binding middleware][mtls] and [mTLS configuration][mtls-config]. It can consume certificate metadata from a TLS terminator and compare the certificate fingerprint with the JWT `cnf.x5t#S256` claim. This control is configuration-dependent: mTLS is disabled by default, required routes are configurable, and an empty trusted-proxy list accepts all sources. A deployment review must therefore examine the terminator and proxy trust configuration as well as the token check.
 
-[ADR-039](../architecture/adr/adr-039-mtls-cert-bound-tokens.md) records the certificate-binding design. For the Envoy target, [ADR-073, section 5](../architecture/adr/adr-073-adopt-envoy-data-plane.md#5-token-binding-and-dpop--to-be-verified-not-settled) leaves native certificate-bound-token and DPoP support to verification; missing checks belong in the external authorization service. TLS termination placement and certificate-header sanitization are also open points in that decision.
+[ADR-039](../architecture/adr/adr-039-mtls-cert-bound-tokens.md) records the certificate-binding design. For the Envoy option, [ADR-073, section 5](../architecture/adr/adr-073-adopt-envoy-data-plane.md#5-token-binding-and-dpop--to-be-verified-not-settled) leaves native certificate-bound-token and DPoP support to verification; missing checks belong in the external authorization service. TLS termination placement and certificate-header sanitization are also open points in that decision.
 
 ## Penetration-testing approach and evidence boundary
 
@@ -56,13 +56,13 @@ For an architecture review, use that record as a traceable example of finding-to
 2. Trace the proposed control to its hardening decision and implementation.
 3. Review the associated tests, configuration requirements, and rollback conditions.
 
-These review steps summarize the ADR's approach. The ADR is historical evidence, not an independent test report for the current release or the Envoy target. This page supplies no new test results, pass rate, assurance rating, or claim of a recurring external penetration-test programme.
+These review steps summarize the ADR's approach. The ADR is historical evidence, not an independent test report for the current release or the Envoy option. This page supplies no new test results, pass rate, assurance rating, or claim of a recurring external penetration-test programme.
 
 ## See also
 
 - [Security configuration](./security-configuration.md)
 - [RBAC permissions](./rbac-permissions.md)
-- [Envoy data-plane decision](../architecture/adr/adr-073-adopt-envoy-data-plane.md)
+- [Envoy data-plane decision (target withdrawn)](../architecture/adr/adr-073-adopt-envoy-data-plane.md)
 
 [policy]: https://github.com/stoa-platform/stoa/blob/4290bb39fe57de7516c46ea675a5c90ce4ed13f8/SECURITY.md
 [scan]: https://github.com/stoa-platform/stoa/blob/4290bb39fe57de7516c46ea675a5c90ce4ed13f8/.github/workflows/security-scan.yml

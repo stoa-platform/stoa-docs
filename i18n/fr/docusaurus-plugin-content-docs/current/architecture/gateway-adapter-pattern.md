@@ -1,11 +1,11 @@
 ---
 title: Pattern d'adaptateur de passerelle
-description: Comment des contrats internes stables isolent les changements des passerelles tierces et s'articulent avec la décision de plan de données Envoy.
+description: Comment des contrats internes stables isolent les changements des passerelles tierces et s'articulent avec l'intégration Envoy optionnelle.
 ---
 
 ## Objectif et public concerné
 
-Ce document explique la frontière des adaptateurs aux architectes et responsables d'intégration qui évaluent le positionnement **Sovereign iPaaS — API & integration platform** de STOA, avec son module MCP. Il distingue les implémentations existantes de l'architecture cible Envoy. Il s'appuie sur [ADR-035](./adr/adr-035-gateway-adapter-pattern.md) et [ADR-073](./adr/adr-073-adopt-envoy-data-plane.md) ; ADR-073 laisse le périmètre détaillé de l'iPaaS ouvert.
+Ce document explique la frontière des adaptateurs aux architectes et responsables d'intégration qui évaluent le positionnement **Sovereign iPaaS — API & integration platform** de STOA, avec son module MCP. Il distingue les implémentations existantes de l'intégration Envoy optionnelle. Il s'appuie sur [ADR-035](./adr/adr-035-gateway-adapter-pattern.md) et [ADR-073](./adr/adr-073-adopt-envoy-data-plane.md) ; ADR-073 laisse le périmètre détaillé de l'iPaaS ouvert.
 
 ## Sources et périmètre
 
@@ -62,18 +62,18 @@ La revue de maintenance peut suivre ces étapes :
 
 Si une nouvelle fonction fournisseur dépasse la sémantique actuelle, modifier seulement l'adaptateur ne suffit pas. Il faut traiter cela comme une évolution du contrat, examiner ses appelants et les limites de capacité, et conserver un comportement explicitement non pris en charge lorsque nécessaire. Les interfaces d'extension Go et le résultat Python par défaut de `deploy_contract`, non pris en charge, illustrent ces limites ([interface Go][go-interface], [interface Python][python-interface]).
 
-## Articulation avec la décision Envoy
+## Articulation avec l'option Envoy
 
-Selon la décision du 22 octobre 2026, le plan de données STOA doit utiliser Envoy amont. La logique STOA s'exécutera dans des services externes et le module MCP sera placé derrière Envoy. Le chemin de configuration décidé est plan de contrôle → STOA Link → xDS → Envoy ; pour les passerelles tierces, Link continue d'appliquer l'état souhaité via l'interface de chaque passerelle ([ADR-073](./adr/adr-073-adopt-envoy-data-plane.md)).
+Le plan de données de STOA est la STOA Gateway, en Rust. Envoy est une option et n'est plus la cible ([ADR-073](./adr/adr-073-adopt-envoy-data-plane.md)). Lorsqu'il est sélectionné, le chemin de configuration est plan de contrôle → STOA Link → xDS → Envoy. Pour les passerelles tierces, Link applique l'état souhaité via l'interface de chaque passerelle.
 
-L’[adaptateur Go Envoy](https://github.com/stoa-platform/stoa/blob/639e8b9a2217695cfc2f590e246ed9d4ce4d4913/stoa-go/internal/connect/adapters/envoy.go) publie via le serveur ADS local avec mTLS lorsque `STOA_GATEWAY_TYPE=envoy` est sélectionné. Link construit actuellement ses instantanés à partir de l’inventaire des routes et des politiques qu’il reçoit. Dans l’architecture cible de l’ADR-073, un composant dédié du plan de contrôle assurera la traduction du [Universal API Contract (UAC)](../concepts/uac.md) vers xDS. Voir le [plan de données](./data-plane.md) pour le périmètre disponible et les travaux restants.
+L’[adaptateur Go Envoy](https://github.com/stoa-platform/stoa/blob/639e8b9a2217695cfc2f590e246ed9d4ce4d4913/stoa-go/internal/connect/adapters/envoy.go) publie via le serveur ADS local avec mTLS lorsque `STOA_GATEWAY_TYPE=envoy` est sélectionné. Link construit actuellement ses instantanés à partir de l’inventaire des routes et des politiques qu’il reçoit. Le composant dédié que l’ADR-073 prévoyait pour traduire le [Universal API Contract (UAC)](../concepts/uac.md) vers xDS n’est pas sur la feuille de route. Voir le [plan de données](./data-plane.md) pour le périmètre disponible.
 
 ## Voir aussi
 
 - [Décision d'orchestration multi-passerelles](./adr/adr-004-gateway-adapter-pattern.md)
 - [Décision sur les adaptateurs de passerelle](./adr/adr-035-gateway-adapter-pattern.md)
 - [Chemin de déploiement unique](./adr/adr-059-simplified-deployment-sse.md)
-- [Décision sur le plan de données Envoy](./adr/adr-073-adopt-envoy-data-plane.md)
+- [Décision sur le plan de données Envoy (cible retirée)](./adr/adr-073-adopt-envoy-data-plane.md)
 - [Guide de l'adaptateur de passerelle hybride : apportez votre propre passerelle](../guides/hybrid-gateway-adapter.md)
 - [Usage du compagnon](../guides/companion-usage.md) — `POST /authz` à côté d'un hôte. Distinct de ces adaptateurs d'API de gestion. La synchro GitOps d'une passerelle tierce reste `stoa-connect`.
 

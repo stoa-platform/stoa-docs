@@ -22,7 +22,7 @@ flowchart LR
 
 ## Implementation
 
-The MCP Gateway is built in `stoa-gateway/` with **Rust**, **Tokio**, and **axum** — in production since February 2026 (replacing the archived Python prototype). Under [ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane), `stoa-gateway` is in **Production / Maintenance** and evolves toward an MCP protocol service operating behind upstream Envoy.
+The MCP Gateway is built in `stoa-gateway/` with **Rust**, **Tokio**, and **axum** — in production since February 2026 (replacing the archived Python prototype). `stoa-gateway` is the STOA data plane and is in active development ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)).
 
 | Aspect | Details |
 |--------|---------|
@@ -30,7 +30,7 @@ The MCP Gateway is built in `stoa-gateway/` with **Rust**, **Tokio**, and **axum
 | Framework | Tokio + axum |
 | Policy Engine | Signed Ed25519 policy artifacts ([ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture)) + OPA |
 | Protocol | MCP `2025-11-25` (negotiating `2025-03-26` and `2024-11-05`) |
-| Status | Production / Maintenance ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
+| Status | Production, in active development |
 
 ## Key Features
 

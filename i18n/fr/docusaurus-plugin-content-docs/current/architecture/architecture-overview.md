@@ -1,18 +1,18 @@
 ---
 sidebar_position: 2
 title: Vue d'Ensemble de l'Architecture
-description: Architecture de haut niveau de la plateforme STOA — stack de production actuelle et plan de données cible Envoy (ADR-073, ADR-074, ADR-075)
+description: Architecture de haut niveau de la plateforme STOA — stack de production actuelle et intégration Envoy optionnelle (ADR-073, ADR-074, ADR-075)
 keywords: [architecture, overview, control plane, data plane, Envoy, xDS, Kubernetes, design]
 ---
 
 # Vue d'Ensemble de l'Architecture
 
-> **Production actuelle & Plan de données cible** — Vérifié sur `stoa-platform/stoa` (`main`)
+> **Production actuelle & Intégration Envoy optionnelle** — Vérifié sur `stoa-platform/stoa` (`main`)
 
 La plateforme STOA est une plateforme de passerelle open source, cloud-native et multi-tenant conçue pour les API traditionnelles et les agents IA. Ce document distingue explicitement deux vues :
 
 1. **Stack de production actuelle** — Ce qui s'exécute aujourd'hui sur `stoa-platform/stoa` (`main`)
-2. **Plan de données cible Envoy ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane))** — La convergence des fonctions proxy L4/L7 vers Envoy upstream tandis que STOA conserve le Plan de contrôle, l'autorisation, le protocole MCP et la boucle de contrôle Link
+2. **Intégration Envoy optionnelle ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane))** — Comment Envoy upstream peut prendre le rôle de proxy L4/L7, sur demande. Ce n'est pas le plan de données cible : c'est la passerelle Rust
 
 ---
 
@@ -36,7 +36,7 @@ flowchart TB
     end
 
     subgraph DP["🚀 Plan de Données & Link"]
-        GW["STOA Gateway<br/>mcp.example.com<br/>(Rust / Tokio / axum — Maintenance)"]
+        GW["STOA Gateway<br/>mcp.example.com<br/>(Rust / Tokio / axum)"]
         Link["STOA Link (stoa-connect, Go)<br/>Kong/Gravitee/webMethods + ADS Envoy optionnel"]
     end
 
@@ -76,7 +76,7 @@ flowchart TB
 | **Portail Développeur** | `portal.<domaine>` | ✅ Production | React 19, TypeScript (`portal/`) |
 | **Console Admin** | `console.<domaine>` | ✅ Production | React 19, TypeScript (`control-plane-ui/`) |
 | **Control Plane API** | `api.<domaine>` | ✅ Production | Python 3.11, FastAPI, SQLAlchemy (`control-plane-api/`) |
-| **STOA Gateway** | `mcp.<domaine>` / `:8080` | ✅ Production / Maintenance ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) | Rust, Tokio, axum, tonic (`stoa-gateway/`) |
+| **STOA Gateway** | `mcp.<domaine>` / `:8080` | ✅ Production, en développement actif | Rust, Tokio, axum, tonic (`stoa-gateway/`) |
 | **STOA Link (`stoa-connect`)** | Agent sur site / cluster (`:8090`) | Adaptateurs de routes implémentés (Kong/Gravitee/webMethods) / ADS Envoy sur option | Go 1.25 (`stoa-go/cmd/stoa-connect`) |
 | **CLI `stoactl`** | Poste opérateur / CI | ✅ Production (compilé depuis `stoa-go/`) | Go 1.25 (`stoa-go/cmd/stoactl`) |
 | **`stoa-operator`** | Intra-cluster (`GatewayInstance`, `GatewayBinding`) | 🧪 Bêta | Python, Kopf (`stoa-operator/`) |
@@ -91,7 +91,7 @@ flowchart TB
 - **Identité tenant sur realm unique ([ADR-074](/docs/architecture/adr/adr-074-tenant-model))** : Un unique realm Keycloak partagé (`stoa`), un groupe Keycloak racine par tenant (`/<tenant_id>`, `setup_tenant_group`), des claims JWT `tenant_id` vérifiés (`Claims::tenant_id()` / `require_tenant` sur la passerelle et `require_tenant_access` en Python, `enforce_tenant_isolation` désignant le champ booléen de configuration `RbacPolicy` Rust) et un schéma PostgreSQL partagé filtré par `tenant_id` (remplaçant l'ancienne ébauche d'un realm par tenant d'ADR-026).
 - **Posture passerelle fail-closed ([ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture))** : `stoa-gateway` vérifie les artefacts de politiques signés Ed25519 par tenant (`STOA_POLICY_BOOT_TENANTS`), impose `STOA_MCP_AUDIENCE` et maintient un spool WAL d'audit durable (`STOA_AUDIT_SPOOL_DIR`).
 - **MCP `2025-11-25` & Routes de contrats** : Streamable HTTP (`POST /mcp`), SSE (`/mcp/sse`), WebSocket sur option (`/mcp/ws` via `STOA_WEBSOCKET_ENABLED=true`) et déclaration transactionnelle REST + MCP (`POST /admin/contracts`).
-- **Orchestration multi-passerelles ([ADR-035](/docs/architecture/adr/adr-035-gateway-adapter-pattern))** : Le Control Plane embarque 6 adaptateurs Python (Kong, Gravitee, webMethods, Apigee, AWS API Gateway, Azure APIM), tandis que l'agent Go sur site `stoa-connect` implémente les adaptateurs de routes pour Kong, Gravitee (aucun client Gravitee en production à ce jour ; les conflits HTTP `409` sur les routes sont masqués) et webMethods, ainsi que l'ADS Envoy opt-in explicite — l'application des politiques par Link est refusée (`unsupported` dans `policy_contract.go`) pour Kong et Gravitee, et active pour webMethods ainsi que les filtres Envoy ADS v1 (`cors`, `rate_limit`, `ip_filter`), sans faire transiter l'orchestration par Kafka.
+- **Orchestration multi-passerelles ([ADR-035](/docs/architecture/adr/adr-035-gateway-adapter-pattern))** : Le Control Plane embarque 6 adaptateurs Python (Kong, Gravitee, webMethods, Apigee, AWS API Gateway, Azure APIM), tandis que l'agent Go sur site `stoa-connect` implémente les adaptateurs de routes pour Kong, Gravitee (adaptateur de routes pas encore utilisé en production ; les conflits HTTP `409` sur les routes sont masqués) et webMethods, ainsi que l'ADS Envoy opt-in explicite — l'application des politiques par Link est refusée (`unsupported` dans `policy_contract.go`) pour Kong et Gravitee, et active pour webMethods ainsi que les filtres Envoy ADS v1 (`cors`, `rate_limit`, `ip_filter`), sans faire transiter l'orchestration par Kafka.
 - **Aucune dépendance Redis** : Les caches de limitation de débit, JWKS et jetons résident en mémoire dans chaque processus ; STOA n'utilise pas Redis.
 
 ### Dépôts Git Publics
@@ -128,9 +128,9 @@ La synchronisation du Plan de contrôle n'est **pas** pilotée par Kafka ([ADR-0
 
 ---
 
-## Plan de Données Cible Envoy ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane))
+## Intégration Envoy optionnelle ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane))
 
-Plutôt que de maintenir un proxy noyau/eBPF sur mesure ou de réécrire le Control Plane en Go, [ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane) délègue les fonctions proxy L4/L7 commoditisées (TLS/mTLS, HTTP/1-2-3, pools de connexions, retries, circuit breaking) à **Envoy upstream**, tout en conservant la valeur différenciante de STOA dans des services dédiés :
+Le plan de données de STOA est la passerelle Rust. Une intégration à activer explicitement permet aussi à **Envoy upstream** d'assurer les fonctions proxy L4/L7 (TLS/mTLS, HTTP, pools de connexions, retries, circuit breaking), la logique propre à STOA restant dans des services dédiés. Le schéma montre la conception prévue par l'ADR-073 ; seules les parties indiquées comme implémentées ci-dessous existent :
 
 ```mermaid
 flowchart TB
@@ -142,18 +142,18 @@ flowchart TB
     Envoy -->|"Routes REST / gRPC"| Upstream["Backends Entreprise"]
 ```
 
-### Briques Livrées vs Migration Restante sur `main`
+### Ce qui existe sur `main`
 
 | Capacité | Statut sur `main` | Preuve d'implémentation |
 |----------|-------------------|-------------------------|
 | **Serveur xDS ADS mTLS loopback dans `stoa-connect`** | ✅ Implémenté (sur option via `STOA_GATEWAY_TYPE=envoy`) | `stoa-go/cmd/stoa-connect/envoy.go`, `stoa-go/cmd/stoa-connect/ENVOY.md` ; traduit en v1 `cors`, `rate_limit` par processus et `ip_filter` pair direct |
 | **`ExtAuthzService` gRPC dans `stoa-gateway`** | ✅ Implémenté (sur option via `STOA_EXT_AUTHZ_GRPC_ADDR`, `STOA_EXT_AUTHZ_AUDIENCE` et `STOA_EXT_AUTHZ_REQUIRED_SCOPES` non vide en `prod`) | `stoa-gateway/src/authz/ext_authz_grpc.rs`, `stoa-gateway/src/config/loader.rs:212-223` (valide JWT, `tenant_id`, audience/scopes & `DecisionEngine` ; chemin distinct des politiques d'outils JWS MCP) |
 | **Harnais d'acceptation hors ligne Envoy + Link + gRPC** | 🧪 Harnais manuel hors ligne (`workflow_dispatch`) | `docs/testing/o1-offline-envoy.md`, `.github/workflows/o1-envoy-real-proof.yml` (Envoy réel + Link + témoin gRPC `Check` indépendant + auth synthétique/SQLite ; ni contrôle CI automatique par PR ni test Rust `ExtAuthzService`/JWT) |
-| **Parité complète du traducteur de politiques** | 🚧 En cours | `jwt_validation`, OIDC, `logging`, `caching` et `transform` ne sont pas encore traduits en filtres Envoy par `stoa-connect` |
-| **`ext_proc` streaming & découplage MCP autonome** | 📋 Prévu ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) | Métrologie jetons / garde-fous `ext_proc` et séparation du module MCP |
-| **Bascule de topologie par défaut Helm & Compose** | 📋 Prévu | `charts/stoa-platform` et `deploy/docker-compose/` déploient encore `stoa-gateway` directement comme passerelle d'entrée par défaut |
+| **Parité complète du traducteur de politiques** | ⏸️ Hors feuille de route | `jwt_validation`, OIDC, `logging`, `caching` et `transform` ne sont pas traduits en filtres Envoy par `stoa-connect` |
+| **`ext_proc` streaming & découplage MCP autonome** | ⏸️ Hors feuille de route | Métrologie jetons / garde-fous `ext_proc` et séparation du module MCP |
+| **Topologie par défaut Helm & Compose** | ✅ Passerelle Rust | `charts/stoa-platform` et `deploy/docker-compose/` déploient `stoa-gateway` directement comme passerelle d'entrée par défaut ; un déploiement Envoy est disponible en option (`envoyConnect.enabled`, désactivé par défaut) |
 
-Consultez [Architecture du plan de données](/docs/architecture/data-plane) pour les références fichier/ligne exactes et les étapes de migration.
+Consultez [Architecture du plan de données](/docs/architecture/data-plane) pour les références fichier/ligne exactes et le périmètre de l'intégration Envoy.
 
 ---
 
@@ -199,11 +199,11 @@ Consultez la [Référence des CRD Kubernetes](/docs/reference/crds) pour les sch
 
 ## Comparaison de la Stack Technologique
 
-| Couche | Production actuelle (`main`) | Évolution cible |
+| Couche | Production actuelle (`main`) | Évolution ou option |
 |--------|------------------------------|-----------------|
-| **Plan de données L4/L7** | `stoa-gateway` (Rust, Tokio, axum — Maintenance) | Envoy upstream + `stoa-connect` ADS mTLS loopback ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
-| **Moteur d'autorisation** | Middleware Rust embarqué + OPA + politiques signées ([ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture)) | Serveur gRPC Rust `ExtAuthzService` appelé par Envoy (`STOA_EXT_AUTHZ_GRPC_ADDR`) |
-| **Couche protocole MCP** | Intégrée dans `stoa-gateway` (Rust) | Service Rust MCP dédié derrière Envoy |
+| **Plan de données L4/L7** | `stoa-gateway` (Rust, Tokio, axum) | Option : Envoy upstream + `stoa-connect` ADS mTLS loopback ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
+| **Moteur d'autorisation** | Middleware Rust embarqué + OPA + politiques signées ([ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture)) | Option : serveur gRPC Rust `ExtAuthzService` appelé par Envoy (`STOA_EXT_AUTHZ_GRPC_ADDR`) |
+| **Couche protocole MCP** | Intégrée dans `stoa-gateway` (Rust) | Intégrée dans `stoa-gateway` (Rust) |
 | **Control Plane API** | Python 3.11, FastAPI | Python 3.11, FastAPI |
 | **CLI & Agent Link** | Go 1.25 (`stoactl`, `stoa-connect`) | Go 1.25 (`stoactl`, `stoa-connect` / STOA Link) |
 | **Opérateur Kubernetes** | Python, Kopf (`stoa-operator`, Bêta) | Python, Kopf (`stoa-operator`) |
@@ -221,7 +221,7 @@ Consultez la [Référence des CRD Kubernetes](/docs/reference/crds) pour les sch
 | Zone | Niveau de Confiance | Composants |
 |------|---------------------|------------|
 | **Externe** | Non fiable | Clients API, Agents IA, Interfaces Web |
-| **DMZ** | Semi-fiable | Contrôleur Ingress, `stoa-gateway`, Envoy + `stoa-connect` |
+| **DMZ** | Semi-fiable | Contrôleur Ingress, `stoa-gateway`, `stoa-connect`, Envoy (optionnel) |
 | **Interne** | Fiable | Control Plane API, `stoa-operator`, Keycloak, PostgreSQL, Redpanda, OpenBao, OpenSearch |
 
 Principes de sécurité clés :

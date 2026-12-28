@@ -29,7 +29,7 @@ flowchart TB
 
     subgraph DataPlane["🚀 Plan de données"]
         MCPGateway["STOA Gateway (Rust)<br/>MCP, REST & ext_authz gRPC"]
-        EnvoyLink["Envoy + STOA Link xDS<br/>(Plan de données cible, ADR-073)"]
+        EnvoyLink["Envoy + STOA Link xDS<br/>(optionnel)"]
     end
 
     subgraph Backend["💾 Services backend"]
@@ -59,12 +59,12 @@ flowchart TB
 | Aspect | Plan de contrôle | Plan de données |
 |--------|------------------|-----------------|
 | **Rôle** | Configuration, catalogue & gouvernance | Exécution du trafic & application des politiques |
-| **Composants** | API Control Plane, Portail, Console, `stoa-operator` | `stoa-gateway` (Rust, maintenance) & Envoy upstream + `stoa-connect` (STOA Link, [ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
+| **Composants** | API Control Plane, Portail, Console, `stoa-operator` | `stoa-gateway` (Rust) ; en option : Envoy upstream + `stoa-connect` (STOA Link) |
 | **Latence** | Échelle humaine (ms OK) | Échelle machine (quelques ms) |
 | **Mise à l'échelle** | Modérée | Élevée (par requête, horizontale) |
 
 :::tip Décisions d'architecture
-Cette séparation et l'évolution du plan de données sont documentées dans [ADR-001 : Stratégie d'exposition des API](/docs/architecture/adr/adr-001-api-exposure-strategy) et [ADR-073 : Adoption d'Envoy comme plan de données principal](/docs/architecture/adr/adr-073-adopt-envoy-data-plane).
+Cette séparation et l'évolution du plan de données sont documentées dans [ADR-001 : Stratégie d'exposition des API](/docs/architecture/adr/adr-001-api-exposure-strategy) et [ADR-073 : plan de données Envoy (cible retirée)](/docs/architecture/adr/adr-073-adopt-envoy-data-plane).
 :::
 
 ## Composants principaux
@@ -88,20 +88,20 @@ L'API centrale de gestion construite avec **Python** et **FastAPI** (`control-pl
 - Orchestration multi-passerelles via les 6 adaptateurs du Control Plane : Kong, Gravitee, webMethods, Apigee, AWS API Gateway et Azure APIM ([ADR-035](/docs/architecture/adr/adr-035-gateway-adapter-pattern))
 - Suivi de l'utilisation et pistes d'audit
 
-### STOA Gateway & Plan de données Envoy
+### STOA Gateway & intégration Envoy optionnelle
 
-STOA exploite une passerelle Rust en production tout en faisant converger la couche proxy L4/L7 vers Envoy upstream ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) :
+Le plan de données de STOA est une passerelle Rust. Une intégration avec Envoy upstream existe, à activer explicitement ; ce n'est pas le plan de données cible ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) :
 
-| Aspect | Production actuelle (`stoa-gateway`) | Plan de données cible (`Envoy` + `STOA Link`) |
+| Aspect | Production actuelle (`stoa-gateway`) | Option Envoy (`Envoy` + `STOA Link`) |
 |--------|--------------------------------------|-----------------------------------------------|
 | Implémentation | Rust (`Tokio` + `axum`) | Envoy upstream + `stoa-connect` (Go xDS ADS) + `ext_authz` gRPC Rust |
-| Cycle de vie | Production / Maintenance | Briques activables implémentées ; bascule de topologie en cours |
+| Cycle de vie | Production, en développement actif | Sur option, partiel, hors feuille de route |
 | Moteur de politiques | Politiques signées Ed25519 ([ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture)) + OPA | Filtres natifs Envoy (`cors`, `rate_limit`, `ip_filter`) + `ExtAuthzService` gRPC (JWT, `tenant_id`, audience/scopes & `DecisionEngine` ; permissions d'outils MCP distinctes selon [ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture)) |
-| Protocoles | MCP (`POST /mcp`, `/mcp/sse`, `/mcp/ws` sur option), REST, A2A | HTTP/1.1, HTTP/2, gRPC, module MCP derrière Envoy |
+| Protocoles | MCP (`POST /mcp`, `/mcp/sse`, `/mcp/ws` sur option), REST, A2A | HTTP/1.1, HTTP/2, gRPC |
 
 **Briques livrées sur `main` :**
 - **`stoa-gateway` (Rust)** assure les sessions MCP, les routes de contrats REST, l'application fail-closed des politiques par tenant, et supervise sur option un serveur gRPC `envoy.service.auth.v3.Authorization` (`ExtAuthzService`, activé via `STOA_EXT_AUTHZ_GRPC_ADDR`, `STOA_EXT_AUTHZ_AUDIENCE` et `STOA_EXT_AUTHZ_REQUIRED_SCOPES` non vide en `prod`).
-- **STOA Link (`stoa-connect`)** ouvre une connexion SSE sortante ([ADR-059](/docs/architecture/adr/adr-059-simplified-deployment-sse)) vers le Control Plane pour recevoir les notifications de déploiement, et embarque un serveur ADS mTLS sur loopback opt-in explicite (`STOA_GATEWAY_TYPE=envoy`) aux côtés de ses adaptateurs Go de routes pour **Kong, Gravitee et webMethods** (l'application des politiques par Link étant refusée pour Kong et Gravitee dans `policy_contract.go`, tandis que les 6 adaptateurs complets résident dans le Control Plane). La parité complète des politiques et la migration de topologie par défaut restent des jalons distincts ([Architecture du plan de données](/docs/architecture/data-plane)).
+- **STOA Link (`stoa-connect`)** ouvre une connexion SSE sortante ([ADR-059](/docs/architecture/adr/adr-059-simplified-deployment-sse)) vers le Control Plane pour recevoir les notifications de déploiement, et embarque un serveur ADS mTLS sur loopback opt-in explicite (`STOA_GATEWAY_TYPE=envoy`) aux côtés de ses adaptateurs Go de routes pour **Kong, Gravitee et webMethods** (l'application des politiques par Link étant refusée pour Kong et Gravitee dans `policy_contract.go`, tandis que les 6 adaptateurs complets résident dans le Control Plane). L'intégration Envoy ne couvre pas toutes les politiques ([Architecture du plan de données](/docs/architecture/data-plane)).
 
 ### Portail UI
 
@@ -224,8 +224,8 @@ kubectl get pods -n stoa-system
 | Couche | Technologie | Notes |
 |--------|-------------|-------|
 | Plan de contrôle | Python 3.11, FastAPI | API de gestion (`control-plane-api/`) |
-| Plan de données (actuel) | Rust, Tokio, axum | `stoa-gateway` (maintenance, MCP + REST + `ext_authz` gRPC) |
-| Plan de données (cible) | Envoy upstream + Go (`stoa-connect`) | xDS ADS mTLS loopback + services externes ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
+| Plan de données | Rust, Tokio, axum | `stoa-gateway` (MCP + REST + `ext_authz` gRPC) |
+| Plan de données (option) | Envoy upstream + Go (`stoa-connect`) | xDS ADS mTLS loopback + services externes ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
 | Opérateur Kubernetes | Python, Kopf | `stoa-operator` (Bêta, réconcilie `GatewayInstance` / `GatewayBinding`) |
 | CLI & Agent Link | Go 1.25 | `stoactl` & `stoa-connect` (`stoa-go/`) |
 | Frontend | React 19, TypeScript, Tailwind | Portail développeur & Console admin |
@@ -239,6 +239,6 @@ kubectl get pods -n stoa-system
 ## Étapes suivantes
 
 - [Guide de démarrage rapide](/docs/guides/quickstart) — Lancer STOA en local
-- [Architecture du plan de données](/docs/architecture/data-plane) — Détails sur le plan de données actuel et la cible Envoy
+- [Architecture du plan de données](/docs/architecture/data-plane) — Détails de l'intégration Envoy optionnelle
 - [Référence API](/docs/api/control-plane) — Explorer l'API du Plan de contrôle
 - [Passerelle MCP](/docs/concepts/mcp-gateway) — Plongée dans l'intégration MCP

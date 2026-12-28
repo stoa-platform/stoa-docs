@@ -2,7 +2,7 @@
 sidebar_position: 73
 title: "ADR-073 : Adopter Envoy comme plan de données de STOA"
 sidebar_label: "ADR-073 : plan de données Envoy"
-description: "STOA s'appuie sur Envoy amont pour son plan de données au lieu de la passerelle maison en Rust. Envoy est configuré uniquement par xDS, servi par STOA Link ; la logique STOA s'exécute dans des services externes appelés par Envoy, et le module MCP est placé derrière Envoy."
+description: "Cible Envoy retirée le 2026-12-28 : le plan de données reste la STOA Gateway, en Rust. Décision d'origine : STOA s'appuie sur Envoy amont pour son plan de données au lieu de la passerelle maison en Rust. Envoy est configuré uniquement par xDS, servi par STOA Link ; la logique STOA s'exécute dans des services externes appelés par Envoy, et le module MCP est placé derrière Envoy."
 keywords: [ADR, Envoy, plan de données, xDS, STOA Link, STOA Gateway, MCP, ext_authz, ext_proc, souverain, décision d'architecture]
 ---
 
@@ -56,6 +56,8 @@ La décision a été prise le 2026-10-22, ses choix structurants ont été tranc
 > - **Démo sponsor / RSSI** : semaine du 2027-02-22.
 
 > **Amendement — 2026-12-28 (cible Envoy retirée, décision de Christophe Aboulicam du 2026-12-28) :** Le 2026-12-28, Christophe Aboulicam a décidé qu'Envoy n'est plus le plan de données cible de STOA. Le plan de données de STOA reste la **STOA Gateway**, en Rust.
+>
+> **Motif.** Une seule passerelle en Rust est plus accessible aux contributeurs externes. Envoy pourra être proposé plus tard, en option, si un client en a besoin ; il n'est pas sur la feuille de route.
 >
 > **Ce que cet amendement remplace.** Il retire la décision centrale de cet enregistrement, et toute mention, ici ou dans ses amendements antérieurs, qui présente Envoy comme le plan de données cible. La Décision §9, qui place la STOA Gateway (Rust) en maintenance, ne s'applique plus.
 >
