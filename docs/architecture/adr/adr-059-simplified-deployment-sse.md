@@ -3,7 +3,7 @@
 **Status:** Accepted
 **Date:** 2026-03-30
 **Author:** Christophe (CAB Ingénierie)
-**Supersedes:** Current multi-path deployment (SyncEngine + inline sync + Connect polling)
+**Supersedes:** Current multi-path deployment (SyncEngine + inline sync + STOA Link polling)
 **Council:** 8.00/10 (Go) — Impact 288 (CRITICAL)
 
 ---
@@ -14,7 +14,7 @@ API deployment to a gateway currently follows 3 distinct paths:
 
 1. **SyncEngine** — background cron that pushes HTTP directly to gateways
 2. **`_try_inline_sync`** — synchronous HTTP push called at Console deploy time
-3. **STOA Connect polling** — agent polls `/pending-deployments` and applies locally
+3. **STOA Link polling** — agent polls `/pending-deployments` and applies locally
 
 These 3 paths have different guards, different behaviors, different bugs. SyncEngine had a `self_register` guard (L278), but `_try_inline_sync` did not. Ghost gateway instances in the database cause pushes to unresolvable Docker hostnames. Every fix on one path reveals a bug on another.
 
@@ -88,7 +88,7 @@ After a SYNCED deploy, the CP commits the desired state (UAC YAML) to the Git re
 | Component | Role |
 |---|---|
 | **`gateway_deployments` table** | Source of truth for deployments (PENDING → SYNCED/FAILED) |
-| **STOA Link / Connect** | On-premise agent, maintains SSE connection, executes deploys |
+| **STOA Link** | On-premise agent, maintains SSE connection, executes deploys |
 | **HTTPS Callback Link → CP** | Status reporting after execution |
 | **Kafka events** | Non-blocking side-effects: notifications, audit, observability |
 | **Git commits** | Asynchronous archive: audit trail, versioning, rollback |
@@ -131,13 +131,9 @@ The Go client `stoa-connect` has 5 independent loops. This ADR only affects one:
 
 ## Naming — Link vs Connect
 
-**"STOA Link"** is the product concept (branding validated Feb 2026, see ADR-057). E.g.: "STOA Link for webMethods."
+The [2026-12-20 amendment to ADR-057](./adr-057-product-lineup-gateway-link-connect.md#current-lineup-2026-12-20) confirms **STOA Link** as the product name for the on-site agent. “STOA Connect” is a retired product name.
 
-**`stoa-connect`** is the Go binary (`stoa-go/cmd/stoa-connect/`). No binary rename in this ADR — it's a cosmetic topic post-demo.
-
-In this ADR, "Link" = the concept and the agent. The code remains `stoa-connect` for now.
-
-> **Note — 2026-12-20:** The [ADR-057 amendment of 2026-12-20](./adr-057-product-lineup-gateway-link-connect.md#current-lineup-2026-12-20) confirms the naming of this section. STOA Link is the client-side agent and runs the local xDS server for Envoy; `stoa-connect` remains its binary name, and no binary rename is planned. "STOA Connect" is retired as a product name: where this record says "Connect" or "STOA Connect" (for example "STOA Link / Connect" or "STOA Connect Go"), read STOA Link. A sidecar is a deployment mode of Envoy, not a product. The endpoints of this record are unchanged.
+The Go binary keeps the name **`stoa-connect`** (`stoa-go/cmd/stoa-connect/`). API paths remain unchanged.
 
 ---
 
@@ -235,7 +231,7 @@ These concerns are real but do NOT require a new component. They are incremental
 
 ### Risks
 - **Data migration** — existing gateway_instances with `source != self_register` must be migrated or deleted
-- **STOA Connect Go** — the Go client must implement the SSE listener (standard library `net/http` or `r3labs/sse`)
+- **`stoa-connect`** — the Go client must implement the SSE listener (standard library `net/http` or `r3labs/sse`)
 
 ---
 

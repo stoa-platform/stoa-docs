@@ -1,6 +1,6 @@
 ---
 title: "ADR-059 : Architecture de Déploiement Simplifiée — Chemin Unique via SSE"
-description: "Décide de remplacer les 3 chemins de déploiement (SyncEngine + inline sync + polling Connect) par un chemin unique basé sur SSE : le CP écrit l'intention, le Link exécute."
+description: "Décide de remplacer les 3 chemins de déploiement (SyncEngine + inline sync + polling de STOA Link) par un chemin unique basé sur SSE : le CP écrit l'intention, STOA Link exécute."
 keywords: [deployment, sse, sync-engine, stoa-link, stoa-connect, gateway, single-path, event-driven]
 ---
 
@@ -9,7 +9,7 @@ keywords: [deployment, sse, sync-engine, stoa-link, stoa-connect, gateway, singl
 **Statut :** Accepté
 **Date :** 2026-03-30
 **Auteur :** Christophe (CAB Ingénierie)
-**Remplace :** Déploiement multi-chemin actuel (SyncEngine + inline sync + polling Connect)
+**Remplace :** Déploiement multi-chemin actuel (SyncEngine + inline sync + polling de STOA Link)
 **Council :** 8.00/10 (Go) — Impact 288 (CRITICAL)
 
 ---
@@ -20,7 +20,7 @@ Le déploiement d'une API vers une gateway emprunte aujourd'hui 3 chemins distin
 
 1. **SyncEngine** — cron background qui push HTTP direct vers les gateways
 2. **`_try_inline_sync`** — push HTTP synchrone appelé au moment du deploy Console
-3. **STOA Connect polling** — l'agent poll `/pending-deployments` et applique localement
+3. **Polling de STOA Link** — l’agent interroge `/pending-deployments` et applique les déploiements localement
 
 Ces 3 chemins ont des guards différents, des comportements différents, des bugs différents. Le SyncEngine avait un guard `self_register` (L278), mais `_try_inline_sync` ne l'avait pas. Des gateway instances fantômes en base provoquent des push vers des hostnames Docker non résolvables. Chaque fix sur un chemin révèle un bug sur un autre.
 
@@ -32,7 +32,7 @@ Le modèle multi-path est incompatible avec l'architecture hybride de STOA (CP c
 
 ## Décision
 
-**Un seul chemin de déploiement. Le CP écrit l'intention, le Link exécute.**
+**Un seul chemin de déploiement. Le CP écrit l'intention, STOA Link exécute.**
 
 ### Chemin unique
 
@@ -94,7 +94,7 @@ Après un deploy SYNCED, le CP commit le desired state (UAC YAML) dans le repo G
 | Composant | Rôle |
 |---|---|
 | **`gateway_deployments` table** | Source de vérité des déploiements (PENDING → SYNCED/FAILED) |
-| **STOA Link / Connect** | Agent on-premise, maintient la connexion SSE, exécute les deploys |
+| **STOA Link** | Agent on-premise, maintient la connexion SSE, exécute les deploys |
 | **Callback HTTPS Link → CP** | Report de statut après exécution |
 | **Kafka events** | Side-effects non-bloquants : notifications, audit, observabilité |
 | **Git commits** | Archive asynchrone : audit trail, versioning, rollback |
@@ -137,11 +137,9 @@ Le client Go `stoa-connect` a 5 boucles indépendantes. Cette ADR n'en affecte q
 
 ## Naming — Link vs Connect
 
-**"STOA Link"** est le concept produit (branding validé Feb 2026, voir ADR-057). Ex: "STOA Link for webMethods."
+L’[ADR-057](./adr-057-product-lineup-gateway-link-connect.md) précise le nom du produit depuis le 20 décembre 2026. **STOA Link** désigne l’agent installé sur site. « STOA Connect » est l’ancien nom du produit.
 
-**`stoa-connect`** est le binaire Go (`stoa-go/cmd/stoa-connect/`). Pas de rename du binaire dans cette ADR — c'est un sujet cosmétique post-démo.
-
-Dans cette ADR, "Link" = le concept et l'agent. Le code reste `stoa-connect` pour l'instant.
+Le binaire Go garde le nom **`stoa-connect`** (`stoa-go/cmd/stoa-connect/`). Les chemins d’API restent inchangés.
 
 ---
 
@@ -239,7 +237,7 @@ Ces concerns sont réels mais ne nécessitent PAS un nouveau composant. Ce sont 
 
 ### Risques
 - **Migration des données** — les gateway_instances existantes avec `source != self_register` doivent être migrées ou supprimées
-- **STOA Connect Go** — le client Go doit implémenter le SSE listener (bibliothèque standard `net/http` ou `r3labs/sse`)
+- **`stoa-connect`** — le client Go doit implémenter le SSE listener (bibliothèque standard `net/http` ou `r3labs/sse`)
 
 ---
 
