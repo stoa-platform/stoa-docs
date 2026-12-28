@@ -64,7 +64,7 @@ STOA supportera **trois modes de déploiement**, livrés par phases :
 2. **Avantage concurrentiel** : Kong/Apigee ne proposent pas de vrai mode entièrement on-prem sans dépendances cloud
 3. **Crédibilité** : Prouver que cela fonctionne dans le mode le plus contraint rend les modes moins contraints triviaux
 4. **Trajectoire UE** : NIS2, DORA, RGPD — la réglementation évolue vers plus de contrôle, pas moins
-5. **Client de référence** : Le premier client beta est une grande banque UE → le mode Souverain est le seul mode acceptable
+5. **Public visé** : Les grandes institutions européennes régulées que STOA vise n'acceptent souvent qu'un mode Souverain
 
 ### Stratégie de Support des Versions
 
@@ -102,7 +102,7 @@ Le mode Souverain ne nécessitera jamais de connectivité réseau sortante. Le r
 - **Positionnement unique** sur le marché européen des gateways API — aucun concurrent n'offre de vrai mode souverain
 - **Signal de confiance** pour les secteurs régulés — « nous n'avons pas besoin de voir vos données »
 - **Simplifie l'architecture de la Phase 1** — pas d'infrastructure cloud multi-tenant à construire encore
-- **Alignement client de référence** — le premier client beta nécessite le mode Souverain
+- **Alignement avec le public visé** — les institutions européennes régulées exigent souvent le mode Souverain
 - **Cascade de crédibilité** — si ça fonctionne en air-gapped, ça fonctionne partout
 
 ### Négatives
@@ -129,7 +129,7 @@ Le mode Souverain ne nécessitera jamais de connectivité réseau sortante. Le r
 
 Commencer avec un Plan de Contrôle Cloud + Plan de Données On-Prem. Rejeté parce que :
 - Les clients cibles principaux ne peuvent pas accepter un Plan de Contrôle cloud
-- Retarderait l'engagement avec le premier client de référence
+- Ne répondrait pas aux besoins des institutions européennes régulées
 - Nécessite de construire l'infrastructure cloud avant d'avoir des revenus
 
 ### B. Les Trois Modes Simultanément (rejeté)

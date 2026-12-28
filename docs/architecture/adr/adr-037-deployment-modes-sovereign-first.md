@@ -64,7 +64,7 @@ STOA will support **three deployment modes**, shipped in phases:
 2. **Competitive moat**: Kong/Apigee do not offer true full on-prem without cloud dependencies
 3. **Credibility**: Proving we work in the most constrained mode makes less constrained modes trivial
 4. **EU trajectory**: NIS2, DORA, RGPD — regulation is moving toward more control, not less
-5. **Reference customer**: First beta reference is a major EU bank → Sovereign is the only acceptable mode
+5. **Target audience**: The large regulated EU institutions that STOA targets often accept only a Sovereign mode
 
 ### Version Support Strategy
 
@@ -102,7 +102,7 @@ Sovereign mode will never require outbound network connectivity. The optional qu
 - **Unique positioning** in the EU API gateway market — no competitor offers true sovereign mode
 - **Trust signal** for regulated industries — "we don't need to see your data"
 - **Simplifies Phase 1 architecture** — no multi-tenant cloud infrastructure to build yet
-- **Reference customer alignment** — first beta customer requires Sovereign mode
+- **Target audience alignment** — regulated EU institutions often require Sovereign mode
 - **Credibility cascade** — if it works air-gapped, it works everywhere
 
 ### Negative
@@ -129,7 +129,7 @@ Sovereign mode will never require outbound network connectivity. The optional qu
 
 Start with Cloud Control Plane + On-Prem Data Plane. Rejected because:
 - Primary target customers cannot accept cloud Control Plane
-- Would delay first reference customer engagement
+- Would not meet the needs of regulated EU institutions
 - Requires building cloud infrastructure before having revenue
 
 ### B. All Three Modes Simultaneously (rejected)
