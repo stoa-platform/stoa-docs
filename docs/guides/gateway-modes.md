@@ -21,10 +21,10 @@ The Rust gateway has four mode values, selected with `STOA_GATEWAY_MODE`. The ta
 
 | Mode | Default HTTP Port | MCP Support | Use Case | Status |
 |------|------|-------------|----------|--------|
-| **edge-mcp** | 8080 | Yes | Standalone MCP gateway with full protocol support (+ optional Envoy `ext_authz` gRPC listener) | Production (Maintenance, [ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
+| **edge-mcp** | 8080 | Yes | Standalone MCP gateway with full protocol support (+ optional Envoy `ext_authz` gRPC listener) | Production, in active development |
 | **sidecar** | 8080 (companion Helm chart sets 8081) | No | Allow or deny on HTTP `POST /authz` for a host that calls it | Runtime present |
-| **proxy** | 8080 | No | HTTP forwarding components | Partial Rust implementation. Envoy xDS target ([ADR-073 §8](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
-| **shadow** | 8080 | No | Status and UAC generation endpoints | Partial Rust implementation. Envoy mirroring target ([ADR-073 §8](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
+| **proxy** | 8080 | No | HTTP forwarding components | Partial Rust implementation |
+| **shadow** | 8080 | No | Status and UAC generation endpoints | Partial Rust implementation |
 
 ```mermaid
 graph TB
@@ -143,13 +143,13 @@ There is no `stoa_sidecar_*` metric in the gateway source.
 
 The Rust binary starts this mode with an empty route registry and no request or response transformers attached. The repository tests routing and transformation components in isolation. Those tests do not cover a working proxy running from the binary.
 
-[ADR-073 §8](/docs/architecture/adr/adr-073-adopt-envoy-data-plane) defines the Envoy target. UAC contracts provide the routes through xDS, with STOA processing in external services.
+No completion date is set for this mode. Envoy is no longer the target for it ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)).
 
 ## Shadow Mode
 
 The Rust binary exposes the endpoints below and starts without a traffic capture source attached. UAC generation needs captured samples. The repository tests analysis and generation with data passed directly to the service.
 
-Submitting a UAC is a separate operation that requires a configured GitLab client. [ADR-073 §8](/docs/architecture/adr/adr-073-adopt-envoy-data-plane) defines the Envoy target, where request mirroring and access logs supply the data for UAC generation.
+Submitting a UAC is a separate operation that requires a configured GitLab client.
 
 ### Exposed Routes
 
@@ -167,8 +167,8 @@ Submitting a UAC is a separate operation that requires a configured GitLab clien
 |----------|-----------------|
 | Greenfield MCP deployment | `edge-mcp` |
 | Allow or deny beside a host that calls `POST /authz` | Companion (`sidecar` runtime). See [Companion usage](./companion-usage.md) |
-| API transformation layer | Envoy routing profile defined in [ADR-073 §8](/docs/architecture/adr/adr-073-adopt-envoy-data-plane) |
-| Legacy API discovery | Envoy traffic mirroring defined in [ADR-073 §8](/docs/architecture/adr/adr-073-adopt-envoy-data-plane) |
+| API transformation layer | Not available yet |
+| Legacy API discovery | Not available yet |
 | Keep a third-party gateway and sync desired state | [`stoa-connect`](./stoa-connect-quickstart.md). A same-pod companion is a separate callout and is not a recorded webMethods integration |
 
 ## Runtime Configuration
@@ -202,8 +202,8 @@ The Rust binary uses HTTP port `8080` by default in all four modes. Set `STOA_PO
 | "Unknown mode" on startup | Invalid `STOA_GATEWAY_MODE` value | Use: `edge-mcp`, `sidecar`, `proxy`, or `shadow` |
 | MCP endpoints return 404 | Wrong mode selected | Only `edge-mcp` serves MCP routes |
 | Sidecar answers with a status and an empty body | `/authz` format is fixed to status code | Send the JSON body in [Companion usage](./companion-usage.md). `STOA_DECISION_FORMAT` is not read |
-| Shadow not capturing traffic | The Rust mode has no input wired to its capture service | See [Shadow Mode](#shadow-mode) for the current runtime and the Envoy target |
-| Proxy dropping WebSocket | The Rust mode does not wire WebSocket passthrough | See [Proxy Mode](#proxy-mode) for the current runtime and the Envoy target |
+| Shadow not capturing traffic | The Rust mode has no input wired to its capture service | See [Shadow Mode](#shadow-mode) for the current runtime |
+| Proxy dropping WebSocket | The Rust mode does not wire WebSocket passthrough | See [Proxy Mode](#proxy-mode) for the current runtime |
 
 ## Related
 

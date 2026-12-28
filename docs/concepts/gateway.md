@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: "STOA Gateway Deployment Modes"
-description: "Learn about STOA Gateway deployment modes (edge-mcp, sidecar, proxy, shadow) and the Envoy data plane transition under ADR-073."
+description: "Learn about STOA Gateway deployment modes (edge-mcp, sidecar, proxy, shadow) and its optional Envoy integration."
 keywords: [STOA, gateway, deployment modes, edge-mcp, sidecar, proxy, Envoy, ext_authz, concepts, API gateway]
 ---
 
@@ -11,8 +11,8 @@ keywords: [STOA, gateway, deployment modes, edge-mcp, sidecar, proxy, Envoy, ext
 
 STOA Gateway (`stoa-gateway/`, Rust/Tokio/axum) is the unified AI-native gateway runtime in production since February 2026. It exposes four `STOA_GATEWAY_MODE` profiles ([ADR-024](../architecture/adr/adr-024-gateway-unified-modes)) and an optional Envoy gRPC `ExtAuthzService` listener.
 
-:::info Data Plane Evolution (ADR-073)
-Under [ADR-073: Adopt Envoy as Primary Data Plane](../architecture/adr/adr-073-adopt-envoy-data-plane), `stoa-gateway` is in **Production / Maintenance** while L4/L7 proxy duties converge onto upstream **Envoy** configured via **STOA Link** (`stoa-connect` loopback mTLS ADS) and authorized by `stoa-gateway`'s built-in gRPC `ExtAuthzService` (`STOA_EXT_AUTHZ_GRPC_ADDR`, `STOA_EXT_AUTHZ_AUDIENCE`, and non-empty `STOA_EXT_AUTHZ_REQUIRED_SCOPES` in `prod`). Full policy parity and default topology migration remain in progress ([Data Plane Architecture](../architecture/data-plane)).
+:::info Data plane: Rust, with Envoy as an option
+`stoa-gateway` is the STOA data plane and is in active development. Envoy is no longer the target since 2026-12-28 ([ADR-073](../architecture/adr/adr-073-adopt-envoy-data-plane)). An opt-in integration exists: **STOA Link** configures upstream Envoy over loopback mTLS ADS, and `stoa-gateway`'s gRPC `ExtAuthzService` authorizes requests (`STOA_EXT_AUTHZ_GRPC_ADDR`, `STOA_EXT_AUTHZ_AUDIENCE`, and non-empty `STOA_EXT_AUTHZ_REQUIRED_SCOPES` in `prod`). See [Data Plane Architecture](../architecture/data-plane).
 :::
 
 ## Architecture Vision
@@ -25,8 +25,8 @@ flowchart TB
         direction LR
         EM["STOA_GATEWAY_MODE=edge-mcp<br/>✅ Production (+ optional ext_authz gRPC)"]
         SC["STOA_GATEWAY_MODE=sidecar<br/>Companion HTTP /authz"]
-        PX["STOA_GATEWAY_MODE=proxy<br/>Scaffolding → Envoy xDS target (ADR-073)"]
-        SH["STOA_GATEWAY_MODE=shadow<br/>Scaffolding → Envoy mirroring target"]
+        PX["STOA_GATEWAY_MODE=proxy<br/>Scaffolding"]
+        SH["STOA_GATEWAY_MODE=shadow<br/>Scaffolding"]
     end
 
     GW --- modes
@@ -40,7 +40,7 @@ flowchart TB
 
 ### Edge-MCP Mode (Current Default)
 
-**Status**: ✅ Production (Maintenance under [ADR-073](../architecture/adr/adr-073-adopt-envoy-data-plane))
+**Status**: ✅ Production, in active development
 
 The primary mode for AI agent integration via the Model Context Protocol (MCP) and contract-driven REST routes.
 
@@ -93,7 +93,7 @@ Client → host gateway → POST /authz → stoa-gateway (sidecar)
 
 ### Proxy Mode
 
-**Status**: Rust scaffolding present; full L7 API proxy targeted on upstream Envoy via xDS ([ADR-073 §8](../architecture/adr/adr-073-adopt-envoy-data-plane))
+**Status**: Rust scaffolding present; not a complete L7 proxy yet
 
 Classic API gateway profile for greenfield REST/gRPC traffic with full policy enforcement.
 
@@ -104,13 +104,13 @@ Classic API gateway profile for greenfield REST/gRPC traffic with full policy en
 
 **Capabilities & Trajectory**:
 - `stoa-gateway` already serves dynamic contract routes (`POST /admin/contracts`) and API proxy backends in `edge-mcp` mode
-- Under [ADR-073 §8](../architecture/adr/adr-073-adopt-envoy-data-plane), standalone `proxy` mode maps to an Envoy listener/cluster profile reconciled over xDS with `ExtAuthzService` gRPC enforcement
+- The standalone `proxy` mode is not wired end to end; no completion date is set
 
 ---
 
 ### Shadow Mode
 
-**Status**: ⏸️ Rust capture scaffolding present; production traffic mirroring targeted on Envoy ([ADR-073 §8](../architecture/adr/adr-073-adopt-envoy-data-plane)) pending security review
+**Status**: ⏸️ Rust capture scaffolding present; no production traffic mirroring; pending security review
 
 Passive traffic observation for legacy API discovery and UAC contract generation without modifying live responses.
 
@@ -178,15 +178,15 @@ See [Kubernetes CRDs Reference](../reference/crds) for all five CRDs (`Tool`, `T
 |--------|---------|
 | Directory | `stoa-gateway/` |
 | Language & Runtime | Rust (stable), Tokio + axum + tonic |
-| Lifecycle Status | Production / Maintenance ([ADR-073](../architecture/adr/adr-073-adopt-envoy-data-plane)) |
+| Lifecycle Status | Production, in active development |
 | Primary Active Mode | `edge-mcp` (plus optional `ExtAuthzService` gRPC listener) |
 | Companion Mode | `sidecar` HTTP `POST /authz` ([Companion usage](../guides/companion-usage.md)) |
-| Target Proxy & Shadow | Upstream Envoy via `stoa-connect` xDS ADS ([ADR-073](../architecture/adr/adr-073-adopt-envoy-data-plane)) |
+| Proxy & Shadow | Rust scaffolding, not complete |
 
 ## Related Documentation
 
 - [Data Plane Architecture](../architecture/data-plane)
-- [ADR-073: Adopt Envoy as Primary Data Plane](../architecture/adr/adr-073-adopt-envoy-data-plane)
+- [ADR-073: Envoy data plane (target withdrawn)](../architecture/adr/adr-073-adopt-envoy-data-plane)
 - [Companion usage](../guides/companion-usage.md)
 - [ADR-024: Unified Gateway Architecture](../architecture/adr/adr-024-gateway-unified-modes)
 - [MCP Gateway API Reference](../api/mcp-gateway)

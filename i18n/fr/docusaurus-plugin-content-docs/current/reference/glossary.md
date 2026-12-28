@@ -86,7 +86,7 @@ Lors de la traduction de la documentation STOA en français, utilisez toujours l
 | **MCP (Protocole de contexte de modèle)** | MCP (Model Context Protocol) | Protocole ouvert permettant aux agents IA de découvrir et d'invoquer des outils. STOA implémente MCP via les transports SSE et REST. |
 | **Métrologie** | Metering | Pipeline de suivi d'utilisation (basé sur Kafka) qui enregistre les appels API pour la facturation et l'analyse. |
 | **Mode de déploiement** | Deployment Mode | L'un des 4 modes de passerelle : edge-mcp, sidecar, proxy, shadow. Voir [Modes de passerelle](/docs/concepts/gateway). |
-| **Mode shadow** | Shadow Mode | Mode de capture passive du trafic pour la découverte d'API legacy (socle Rust présent ; mirroring en production ciblé sur Envoy selon [ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)). |
+| **Mode shadow** | Shadow Mode | Mode de capture passive du trafic pour la découverte d'API legacy (socle Rust présent ; pas encore de mirroring en production). |
 | **Mode sidecar** | Sidecar Mode | Mode compagnon (`STOA_GATEWAY_MODE=sidecar`) répondant à `POST /authz` HTTP aux côtés d'une passerelle hôte ([Usage du compagnon](/docs/guides/companion-usage)). |
 | **mTLS (TLS mutuel)** | mTLS (Mutual TLS) | Authentification TLS bidirectionnelle où le client et le serveur présentent des certificats. |
 | **Multi-tenant** | Multi-Tenant | Architecture où une seule instance de plateforme sert plusieurs organisations isolées. |

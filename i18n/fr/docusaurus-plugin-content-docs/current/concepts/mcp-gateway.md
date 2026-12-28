@@ -22,7 +22,7 @@ flowchart LR
 
 ## Implémentation
 
-La passerelle MCP est implémentée dans `stoa-gateway/` avec **Rust**, **Tokio** et **axum** — en production depuis février 2026 (en remplacement de l'ancien prototype Python archivé). Selon [ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane), `stoa-gateway` est en **Production / Maintenance** et évolue vers un module protocole MCP opérant derrière Envoy upstream.
+La passerelle MCP est implémentée dans `stoa-gateway/` avec **Rust**, **Tokio** et **axum** — en production depuis février 2026 (en remplacement de l'ancien prototype Python archivé). `stoa-gateway` est le plan de données de STOA et il est en développement actif ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)).
 
 | Aspect | Détails |
 |--------|---------|
@@ -30,7 +30,7 @@ La passerelle MCP est implémentée dans `stoa-gateway/` avec **Rust**, **Tokio*
 | Framework | Tokio + axum |
 | Moteur de politiques | Artefacts de politiques signés Ed25519 ([ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture)) + OPA |
 | Protocole | MCP `2025-11-25` (négociant `2025-03-26` et `2024-11-05`) |
-| Statut | Production / Maintenance ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
+| Statut | Production, en développement actif |
 
 ## Fonctionnalités clés
 

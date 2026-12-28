@@ -21,10 +21,10 @@ La passerelle Rust propose quatre valeurs pour `STOA_GATEWAY_MODE`. Le tableau d
 
 | Mode | Port HTTP par défaut | Support MCP | Cas d'Usage | Statut |
 |------|------|-------------|----------|--------|
-| **edge-mcp** | 8080 | Oui | Gateway MCP autonome avec support complet du protocole (+ écouteur gRPC `ext_authz` Envoy optionnel) | Production (Maintenance, [ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
+| **edge-mcp** | 8080 | Oui | Gateway MCP autonome avec support complet du protocole (+ écouteur gRPC `ext_authz` Envoy optionnel) | Production, en développement actif |
 | **sidecar** | 8080 (le chart Helm compagnon fixe 8081) | Non | Allow ou deny sur `POST /authz` HTTP pour un hôte qui l'appelle | Runtime présent |
-| **proxy** | 8080 | Non | Composants de transfert HTTP | Implémentation Rust partielle. Cible Envoy xDS ([ADR-073 §8](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
-| **shadow** | 8080 | Non | Routes de statut et de génération UAC | Implémentation Rust partielle. Cible de mise en miroir par Envoy ([ADR-073 §8](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
+| **proxy** | 8080 | Non | Composants de transfert HTTP | Implémentation Rust partielle |
+| **shadow** | 8080 | Non | Routes de statut et de génération UAC | Implémentation Rust partielle |
 
 ```mermaid
 graph TB
@@ -143,13 +143,13 @@ Il n'y a pas de métrique `stoa_sidecar_*` dans les sources de la passerelle.
 
 Le binaire Rust démarre ce mode avec un registre de routes vide et sans transformateurs de requêtes ou de réponses raccordés. Le dépôt teste séparément les composants de routage et de transformation. Ces tests ne couvrent pas le fonctionnement du proxy lancé depuis le binaire.
 
-L’[ADR-073 §8](/docs/architecture/adr/adr-073-adopt-envoy-data-plane) définit la cible Envoy. Les contrats UAC fournissent les routes via xDS et les services externes STOA assurent le traitement.
+Aucune date d’achèvement n’est fixée pour ce mode. Envoy n’en est plus la cible ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)).
 
 ## Mode Shadow
 
 Le binaire Rust expose les routes ci-dessous et démarre sans source de capture de trafic raccordée. La génération d’un UAC exige des échantillons de trafic. Le dépôt teste l’analyse et la génération avec des données injectées directement dans le service.
 
-La soumission d’un UAC est une opération distincte qui exige un client GitLab configuré. L’[ADR-073 §8](/docs/architecture/adr/adr-073-adopt-envoy-data-plane) définit la cible Envoy, où la mise en miroir des requêtes et les journaux d’accès alimentent la génération d’UAC.
+La soumission d’un UAC est une opération distincte qui exige un client GitLab configuré.
 
 ### Routes Exposées
 
@@ -167,8 +167,8 @@ La soumission d’un UAC est une opération distincte qui exige un client GitLab
 |----------|-----------------|
 | Déploiement MCP greenfield | `edge-mcp` |
 | Allow ou deny à côté d'un hôte qui appelle `POST /authz` | Compagnon (runtime `sidecar`). Voir [Usage du compagnon](./companion-usage.md) |
-| Couche de transformation API | Profil de routage Envoy défini dans l’[ADR-073 §8](/docs/architecture/adr/adr-073-adopt-envoy-data-plane) |
-| Découverte d'API legacy | Mise en miroir du trafic par Envoy définie dans l’[ADR-073 §8](/docs/architecture/adr/adr-073-adopt-envoy-data-plane) |
+| Couche de transformation API | Pas encore disponible |
+| Découverte d'API legacy | Pas encore disponible |
 | Conserver une passerelle tierce et synchroniser l'état souhaité | [`stoa-connect`](./stoa-connect-quickstart.md). Un compagnon de même pod est un appel distinct et n'est pas une intégration webMethods enregistrée |
 
 ## Configuration à l'Exécution
@@ -202,8 +202,8 @@ Le binaire Rust utilise le port HTTP `8080` par défaut dans les quatre modes. U
 | "Unknown mode" au démarrage | Valeur `STOA_GATEWAY_MODE` invalide | Utilisez : `edge-mcp`, `sidecar`, `proxy`, ou `shadow` |
 | Les endpoints MCP retournent 404 | Mauvais mode sélectionné | Seul `edge-mcp` sert les routes MCP |
 | Le sidecar répond par un statut et un corps vide | Le format de `/authz` est fixé au code de statut | Envoyez le corps JSON décrit dans [Usage du compagnon](./companion-usage.md). `STOA_DECISION_FORMAT` n'est pas lu |
-| Shadow ne capture pas le trafic | Le mode Rust ne raccorde aucune source de capture | Voir [Mode Shadow](#mode-shadow) pour le comportement actuel et la cible Envoy |
-| Proxy abandonne le WebSocket | Le mode Rust ne raccorde pas le transfert WebSocket | Voir [Mode Proxy](#mode-proxy) pour le comportement actuel et la cible Envoy |
+| Shadow ne capture pas le trafic | Le mode Rust ne raccorde aucune source de capture | Voir [Mode Shadow](#mode-shadow) pour le comportement actuel |
+| Proxy abandonne le WebSocket | Le mode Rust ne raccorde pas le transfert WebSocket | Voir [Mode Proxy](#mode-proxy) pour le comportement actuel |
 
 ## Voir Aussi
 

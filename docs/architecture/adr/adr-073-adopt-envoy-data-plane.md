@@ -57,6 +57,8 @@ The decision was taken on 2026-10-22, its structural choices were settled on 202
 
 > **Amendment — 2026-12-28 (Envoy target withdrawn, decision of Christophe Aboulicam, 2026-12-28):** On 2026-12-28, Christophe Aboulicam decided that Envoy is no longer the target data plane of STOA. The STOA data plane stays the **STOA Gateway**, in Rust.
 >
+> **Reason.** Envoy was chosen mainly to meet the expectations of large organisations. No current need calls for it, and a single Rust gateway is easier for outside contributors to work on. Envoy may be offered later as an option if a customer needs it; it is not on the roadmap.
+>
 > **What this amendment replaces.** It withdraws the central decision of this record, and every statement in it, or in its earlier amendments, that presents Envoy as the target data plane. Decision §9 ("The STOA Gateway (Rust) enters maintenance") no longer applies.
 >
 > **Inbound.** The dates set on 2026-12-25 are unchanged. The Inbound design described here relies on Envoy and must be redefined for the Rust gateway.

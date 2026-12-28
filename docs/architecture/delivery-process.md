@@ -6,7 +6,7 @@ description: "How STOA plans changes, checks regressions, versions components, a
 
 # Delivery process
 
-This document describes the repository evidence for delivering STOA, a sovereign API and integration platform with an MCP module. The accepted [Envoy data-plane decision](./adr/adr-073-adopt-envoy-data-plane.md) defines the target: the data plane uses upstream Envoy, configuration comes through STOA Link over xDS, and the MCP module runs behind Envoy. The ADR also lists open implementation details; acceptance of the decision is not evidence that every part has shipped.
+This document describes the repository evidence for delivering STOA, a sovereign API and integration platform with an MCP module. The data plane is the STOA Gateway, in Rust; the Envoy target of [ADR-073](./adr/adr-073-adopt-envoy-data-plane.md) was withdrawn on 2026-12-28 and a replacement ADR is to be written. Acceptance of a decision is not evidence that every part has shipped.
 
 ## Planning cycles and the delivery path
 
@@ -29,7 +29,7 @@ Release automation and the component changelogs provide the last steps of this c
 | --- | --- |
 | [Python CI][python-ci] and [API orchestrator][api-ci] | Ruff, mypy, pytest and coverage; the API also has integration tests using PostgreSQL. |
 | [Node CI][node-ci] | Lint, formatting when present, tests (with coverage when requested), and build when enabled by the caller. |
-| [Rust CI][rust-ci] | Formatting, Clippy and tests; coverage and its configured threshold run on main pushes and scheduled runs. These are evidence for the component tested, not proof of Envoy migration completion. |
+| [Rust CI][rust-ci] | Formatting, Clippy and tests; coverage and its configured threshold run on main pushes and scheduled runs. These are evidence for the component tested, not proof for the other components. |
 | [Regression Guard][regression] | Detects fix pull requests and looks for regression-test changes. The workflow contains explicit exemptions, including documentation/configuration-only fixes and an override label. |
 | [CI Gate][gate] and [aggregation script][aggregate] | Detect changed components, run their workflows and aggregate their results. Change detection and security must succeed; selected components must succeed, and unselected components must be skipped. Missing or inconsistent results fail. The gate also checks image pinning. |
 

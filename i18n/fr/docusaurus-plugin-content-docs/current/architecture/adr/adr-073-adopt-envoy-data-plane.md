@@ -57,6 +57,8 @@ La décision a été prise le 2026-10-22, ses choix structurants ont été tranc
 
 > **Amendement — 2026-12-28 (cible Envoy retirée, décision de Christophe Aboulicam du 2026-12-28) :** Le 2026-12-28, Christophe Aboulicam a décidé qu'Envoy n'est plus le plan de données cible de STOA. Le plan de données de STOA reste la **STOA Gateway**, en Rust.
 >
+> **Motif.** Envoy avait été choisi surtout pour répondre aux attentes des grandes organisations. Aucun besoin actuel ne le demande, et une seule passerelle en Rust est plus accessible aux contributeurs externes. Envoy pourra être proposé plus tard, en option, si un client en a besoin ; il n'est pas sur la feuille de route.
+>
 > **Ce que cet amendement remplace.** Il retire la décision centrale de cet enregistrement, et toute mention, ici ou dans ses amendements antérieurs, qui présente Envoy comme le plan de données cible. La Décision §9, qui place la STOA Gateway (Rust) en maintenance, ne s'applique plus.
 >
 > **Inbound.** Les dates fixées le 2026-12-25 ne changent pas. La conception d'Inbound décrite ici s'appuie sur Envoy ; elle est à redéfinir pour la passerelle Rust.

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: "Feuille de route STOA Platform : Fonctionnalités & Jalons"
-description: "Feuille de route publique de STOA Platform — capacités livrées, transition vers le plan de données Envoy + STOA Link xDS (ADR-073), chantiers planifiés et pistes écartées."
+description: "Feuille de route publique de STOA Platform — capacités livrées, chantiers en cours et planifiés et pistes écartées."
 keywords: [roadmap, feuille de route, fonctionnalités, MCP gateway, Envoy, xDS, STOA Link, API management, STOA, open source, LLM proxy]
 ---
 
@@ -27,7 +27,7 @@ Depuis avril 2026, STOA publie des **releases indépendantes par composant** (`c
 |----------|--------|-------------------|
 | Control Plane API (Python/FastAPI) | Disponible | `control-plane-api` (`v1.14.x`) — catalogue, contrats UAC, abonnements, promotions, piste d'audit |
 | Console d'Administration & Portail Développeur (React/TypeScript) | Disponible | `control-plane-ui` (`v1.12.x`, i18n) et `portal` (`v1.3.x`) |
-| STOA Gateway — runtime `edge-mcp` (Rust/Tokio/axum) | Disponible | `stoa-gateway` (`v0.9.x`) — plan de données MCP & API en production ; entre en maintenance selon l'[ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane) |
+| STOA Gateway — runtime `edge-mcp` (Rust/Tokio/axum) | Disponible | `stoa-gateway` (`v0.9.x`) — plan de données MCP & API en production, en développement actif ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
 | Multi-Tenancy à Realm Unique & Authentification Keycloak | Disponible | Un seul realm `stoa`, un groupe Keycloak par tenant et claim `tenant_id` vérifié par l’API du plan de contrôle et la passerelle ([ADR-074](/docs/architecture/adr/adr-074-tenant-model)). Le courtage OIDC/LDAP/SAML est illustré dans la démo de fédération. L’attribution d’un tenant par courtage dans le realm du produit reste à vérifier |
 | Autorisation d'Outils Fail-Closed & Politiques Signées | Disponible | Permissions *deny-by-default*, artefacts signés par le Control Plane avec expiration stricte, sonde `/ready` conditionnée au chargement des politiques pour les tenants configurés dans `policyBootTenants` ([ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture)) |
 | Backend de Secrets OpenBao (API HTTP Vault) | Partiel / Déploiement | OpenBao `2.7.2`, compatible avec Vault, testé en CI (`hvac`) et disponible avec `bao agent` via le profil Compose optionnel `vault`. La supervision Helm cible OpenBao lorsqu’elle est activée et reste désactivée par défaut. Infisical a été retiré. La migration des secrets du cluster se poursuit ([ADR-075](/docs/architecture/adr/adr-075-secrets-backend-openbao)) |
@@ -48,12 +48,10 @@ Depuis avril 2026, STOA publie des **releases indépendantes par composant** (`c
 
 ## En Cours
 
-**Transition du Plan de Données vers Envoy (ADR-073), Boucle xDS & Packaging Plateforme**
+**Plan de Contrôle & Packaging Plateforme**
 
 | Chantier | Statut | Détails |
 |----------|--------|---------|
-| Plan de Données Envoy & Services Externes ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) | En cours | Adoption d'Envoy upstream non modifié comme plan de données cible, couplé à un adaptateur d'autorisation `ext_authz` fail-closed, un service `ext_proc` et le module MCP placé derrière Envoy |
-| Boucle xDS STOA Link & Traduction des Politiques ([ADR-057](/docs/architecture/adr/adr-057-product-lineup-gateway-link-connect), [ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) | En cours | Extension de la synchronisation des routes et politiques du plan de contrôle via ADS en boucle locale avec mTLS (`CDS`/`LDS`/`RDS`). La traduction couvre `cors`, `rate_limit` local par route et `ip_filter` sur l’adresse du pair direct. Un inventaire non pris en charge ou conflictuel conserve le dernier état acquitté. Validation JWT, OIDC, quotas consommateurs, cache et transformations restent hors de cette traduction |
 | Publication d'API Protégée de Bout en Bout via le Control Plane | En cours | Alignement de la publication Control Plane (`POST /v1/tenants/{id}/apis`) sur les garanties JWT entrantes aujourd'hui prouvées via `POST /admin/contracts` |
 | Packaging Helm Complet & Topologies HA | En cours | Ajout des déploiements Control Plane API, Console, Portail Développeur et des topologies Kubernetes HA multi-réplicas Keycloak et Redpanda (le contrôle statique Keycloak du dépôt renvoie `HA_STATIC=fail`, et le manifeste Kubernetes Redpanda a un seul réplica), ainsi que la publication d'artefacts Helm/OCI versionnés |
 | Circuits d’approbation GitOps | En cours | Finalisation des circuits de promotion et d’approbation par tenant. `stoa-operator` dispose déjà d’une CI automatisée ([ADR-040](/docs/architecture/adr/adr-040-born-gitops-multi-environment)) |
@@ -66,12 +64,9 @@ Depuis avril 2026, STOA publie des **releases indépendantes par composant** (`c
 
 | Fonctionnalité | Statut | Détails |
 |----------------|--------|---------|
-| Topologies Proxy & Shadow sur Envoy ([ADR-024](/docs/architecture/adr/adr-024-gateway-unified-modes), [ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) | Planifié | Déclinaison des modes `proxy` (routage HTTP généré depuis UAC vers des backends existants) et `shadow` (miroir de trafic Envoy vers la découverte UAC) sous forme de profils xDS |
-| Outillage de Migration & Rollback Gateway Rust → Envoy | Planifié | Mode d'audit comparatif des décisions, runbooks de bascule et procédures de retour arrière avant la fin de support du gateway Rust ([ADR-073 §9](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
 | Provider Terraform / OpenTofu | Planifié | Gestion déclarative Infrastructure-as-Code des tenants, contrats UAC et liaisons gateway |
 | SDKs Clients Typés (Python, TypeScript) | Planifié | Bibliothèques clientes pour le Control Plane et les intégrations MCP |
 | Connecteurs MCP Pré-construits & Modèles ArgoCD | Planifié | Catalogue de connecteurs d'entreprise prêts à l'emploi et modèles GitOps multi-environnements |
-| Packaging Hors-Kubernetes / VM pour Envoy + STOA Link ([ADR-038](/docs/architecture/adr/adr-038-sidecar-deployment-strategies-vm)) | Planifié | Bundles systemd/VM autonomes pour les sites opérant sans Kubernetes |
 
 ---
 
@@ -82,7 +77,7 @@ Depuis avril 2026, STOA publie des **releases indépendantes par composant** (`c
 - **Aide à la Rédaction de Politiques** — Génération assistée de politiques d'accès OPA/UAC relues et approuvées par un opérateur
 - **Partage de Catalogues d'Outils MCP & Contrats UAC** — Définitions signées et réutilisables entre organisations
 - **Observabilité des Workflows d'Agents de Bout en Bout** — Traçage causal inter-outils et attribution fine des coûts sur les exécutions multi-étapes
-- **Interopérabilité Agent-à-Agent (A2A)** — Évaluation des endpoints expérimentaux de découverte et routage A2A (`/.well-known/agent.json`) derrière le plan de données Envoy
+- **Interopérabilité Agent-à-Agent (A2A)** — Évaluation des endpoints expérimentaux de découverte et routage A2A (`/.well-known/agent.json`)
 
 ---
 
@@ -92,10 +87,11 @@ Par souci de transparence sur l'évolution architecturale de la plateforme, les 
 
 | Cible Précédemment Affichée | Statut | Justification & Référence |
 |-----------------------------|--------|---------------------------|
-| **Moteur de Connexion Pingora** (pool embarqué en Rust) | **Remplacé** | Ajouté derrière la feature Cargo `pingora` dans `stoa-gateway` ([#1801](https://github.com/stoa-platform/stoa/pull/1801), [ADR-058](/docs/architecture/adr/adr-058-pingora-integration)). Remplacé comme couche proxy stratégique par Envoy upstream dans l'[ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane). |
-| **Parsing HTTP & Évaluation UAC en eBPF (niveau noyau)** | **Non retenu** | Les crates prototypes (`stoa-ebpf/`) restent dans le dépôt à titre exploratoire, mais l'évaluation HTTP/politiques dans le noyau est écartée de la feuille de route au profit d'Envoy upstream + `ext_authz` ([ADR-073 §10](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)). |
-| **Plugins Gateway WebAssembly (Wasm) In-Process** | **Non retenu** | Le chargement de filtres Wasm, Lua ou personnalisés dans le processus Envoy est exclu afin de découpler le cycle de mise à jour de STOA de l'ABI d'Envoy ; les traitements spécifiques s'exécutent hors processus via `ext_authz` et `ext_proc` ([ADR-073 §1 & §10](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)). |
-| **Produit Sidecar Rust Distinct (runtime « STOA Link »)** | **Remplacé** | Fusionné avec `stoa-connect` en un unique agent Go installé sur site (**STOA Link**) ; le déploiement en sidecar devient une topologie d'Envoy plutôt qu'un binaire séparé ([ADR-057](/docs/architecture/adr/adr-057-product-lineup-gateway-link-connect), [ADR-073 §7](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)). |
+| **Moteur de Connexion Pingora** (pool embarqué en Rust) | **Remplacé** | Ajouté derrière la feature Cargo `pingora` dans `stoa-gateway` ([#1801](https://github.com/stoa-platform/stoa/pull/1801), [ADR-058](/docs/architecture/adr/adr-058-pingora-integration)). Remplacé par l'[ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane) en octobre 2026. La cible Envoy de cet ADR a été retirée en décembre 2026 ; l'ADR qui le remplacera tranchera l'avenir de ce pool. |
+| **Parsing HTTP & Évaluation UAC en eBPF (niveau noyau)** | **Non retenu** | Les crates prototypes (`stoa-ebpf/`) restent dans le dépôt à titre exploratoire, mais l'évaluation HTTP/politiques dans le noyau est écartée de la feuille de route. |
+| **Envoy comme plan de données cible** | **Retiré** | Le plan de données reste la passerelle Rust, plus accessible aux contributeurs externes. Envoy pourra être proposé en option si un client en a besoin ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)). |
+| **Plugins Gateway WebAssembly (Wasm) In-Process** | **Non retenu** | Le chargement de filtres Wasm, Lua ou personnalisés dans le processus n'est pas prévu. |
+| **Produit Sidecar Rust Distinct (runtime « STOA Link »)** | **Remplacé** | Fusionné avec `stoa-connect` en un unique agent Go installé sur site (**STOA Link**) ([ADR-057](/docs/architecture/adr/adr-057-product-lineup-gateway-link-connect), [ADR-073 §7](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)). |
 
 ---
 

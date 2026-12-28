@@ -1,7 +1,7 @@
 ---
 sidebar_position: 10
 title: Implementation Status
-description: "Track STOA Platform's current implementation status across Control Plane, Gateway, Envoy data-plane transition (ADR-073), STOA Link, adapters, Helm packaging, and test suites."
+description: "Track STOA Platform's current implementation status across Control Plane, Gateway, optional Envoy integration, STOA Link, adapters, Helm packaging, and test suites."
 keywords: [STOA, implementation, status, roadmap, architecture, components, Rust gateway, Envoy, STOA Link, MCP]
 ---
 
@@ -10,7 +10,7 @@ keywords: [STOA, implementation, status, roadmap, architecture, components, Rust
 Track the real runtime state of each STOA Platform component in the `stoa-platform/stoa` repository.
 
 :::info Last Updated
-**November 2026** — Per-component SemVer releases are active ([Release Notes](/docs/reference/changelog)). The single-realm tenant model ([ADR-074](/docs/architecture/adr/adr-074-tenant-model)) and fail-closed signed tool policies ([ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture)) are in place. The OpenBao rollout is partial ([ADR-075](/docs/architecture/adr/adr-075-secrets-backend-openbao)). The Envoy + STOA Link xDS data-plane transition is underway ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)).
+**November 2026** — Per-component SemVer releases are active ([Release Notes](/docs/reference/changelog)). The single-realm tenant model ([ADR-074](/docs/architecture/adr/adr-074-tenant-model)) and fail-closed signed tool policies ([ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture)) are in place. The OpenBao rollout is partial ([ADR-075](/docs/architecture/adr/adr-075-secrets-backend-openbao)). Since 28 December 2026, Envoy is no longer the target data plane: the Rust gateway stays, and Envoy is an option ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)).
 :::
 
 ## Core Components
@@ -18,8 +18,8 @@ Track the real runtime state of each STOA Platform component in the `stoa-platfo
 | Component | Technology | Status | Description |
 |-----------|------------|--------|-------------|
 | Control Plane API | Python 3.11+, FastAPI, SQLAlchemy | **Production** | API catalog, UAC contracts, tenant & subscription lifecycle, gateway orchestration (`control-plane-api` `v1.14.x`) |
-| STOA Gateway (Rust) | Rust, Tokio, axum | **Production (Maintenance)** | Current `edge-mcp` and API data plane (`stoa-gateway` `v0.9.x`); maintained while the Envoy data plane matures ([ADR-073 §9](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
-| Envoy Data Plane | Upstream Envoy + xDS + `ext_authz` / `ext_proc` | **In Progress** | Target data plane configured over xDS by STOA Link, with STOA policy and MCP services running out-of-process ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
+| STOA Gateway (Rust) | Rust, Tokio, axum | **Production, in active development** | Current `edge-mcp` and API data plane (`stoa-gateway` `v0.9.x`) |
+| Envoy integration | Upstream Envoy + xDS + `ext_authz` | **Optional, not on the roadmap** | Opt-in integration configured over xDS by STOA Link ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
 | Console UI | React 19.3.1 on `main`, TypeScript, Vite | **Production** | Admin dashboard for catalog, policies, observability, and tenant operations (`control-plane-ui` `v1.12.x`) |
 | Developer Portal | React 19.3.1 on `main`, TypeScript, Vite | **Production** | Self-service API & MCP tool discovery, subscriptions, and credentials (`portal` `v1.3.x`) |
 | Auth Layer | Keycloak 26 | **Production** | Single `stoa` realm, one group per tenant, and `tenant_id` JWT claim ([ADR-074](/docs/architecture/adr/adr-074-tenant-model)); multi-IdP OIDC/LDAP/SAML brokering shown in the separate federation demo |
@@ -29,7 +29,7 @@ Track the real runtime state of each STOA Platform component in the `stoa-platfo
 
 ## Data Plane & Gateway Capabilities
 
-Today's production traffic runs through **STOA Gateway (Rust)** in `edge-mcp` mode while the **Envoy data plane ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane))** is being built out:
+Production traffic runs through **STOA Gateway (Rust)** in `edge-mcp` mode:
 
 | Capability | Status | Details |
 |------------|--------|---------|
@@ -40,8 +40,8 @@ Today's production traffic runs through **STOA Gateway (Rust)** in `edge-mcp` mo
 | OAuth 2.1, mTLS & DPoP | **Production** | Keycloak JWT validation, OAuth discovery/DCR proxy ([ADR-044](/docs/architecture/adr/adr-044-mcp-oauth-gateway-proxy)), RFC 8705 cert-bound tokens, RFC 9449 DPoP |
 | Rate Limiting, Circuit Breaker & Security Headers | **Production** | Per-consumer sliding-window quotas, per-upstream circuit breaker, OWASP headers, SSRF blocklist |
 | Companion / Sidecar Mode (`POST /authz`) | **Runtime present** | Allow/deny status-code endpoint in `stoa-gateway`; no live third-party gateway callout demonstrated in CI. See [Companion usage](/docs/guides/companion-usage) |
-| Envoy Loopback ADS/xDS (`STOA_GATEWAY_TYPE=envoy`) | **In Progress** | mTLS loopback ADS (`CDS`/`LDS`/`RDS`), fail-closed `ext_authz` wiring, and `cors` / `rate_limit` / `ip_filter` v1 policies in `stoa-connect`; external `ext_authz` service and JWT/OIDC/transform policies in progress |
-| Proxy & Shadow Modes | **Partial Rust implementations** | Proxy starts with an empty route registry and no transformers wired. Shadow exposes UAC endpoints without a capture source. [ADR-073 §8](/docs/architecture/adr/adr-073-adopt-envoy-data-plane) defines the Envoy routing and traffic mirroring targets. |
+| Envoy Loopback ADS/xDS (`STOA_GATEWAY_TYPE=envoy`) | **Optional, partial** | mTLS loopback ADS (`CDS`/`LDS`/`RDS`), fail-closed `ext_authz` wiring, and `cors` / `rate_limit` / `ip_filter` v1 policies in `stoa-connect`; JWT/OIDC/transform policies are not translated |
+| Proxy & Shadow Modes | **Partial Rust implementations** | Proxy starts with an empty route registry and no transformers wired. Shadow exposes UAC endpoints without a capture source. |
 
 ## Gateway Adapters
 
@@ -50,7 +50,7 @@ STOA orchestrates external gateways through Control Plane management adapters ([
 | Target Gateway | Control Plane Adapter (`control-plane-api`) | STOA Link Agent (`stoa-connect`) | Notes |
 |----------------|---------------------------------------------|----------------------------------|-------|
 | STOA Gateway (Rust) | **Production** | — (native auto-registration) | Direct Control Plane sync & signed tool policies |
-| Envoy (upstream) | **In Progress** (UAC → xDS) | **In Progress** (loopback mTLS ADS) | Strategic data plane per [ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane) |
+| Envoy (upstream) | **Optional** | **Optional, partial** (loopback mTLS ADS) | Not the target data plane ([ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)) |
 | webMethods | **Production** | **Production** | REST Admin API discovery, route/policy/alias sync |
 | Kong (DB-less / Admin API) | **Implemented** | **Implemented** | Control Plane applies declarative configuration and policies. Link discovers APIs and syncs routes, with policy application unsupported. Arena benchmarks proxy traffic. |
 | Gravitee (APIM v4) | **Implemented** | **Implemented** | Control Plane reconciles APIs, plans, and policies. Link discovers APIs and syncs routes, with policy application and removal unsupported. Arena benchmarks proxy traffic. |
@@ -86,7 +86,7 @@ The table gives approximate test volumes from source on `stoa-platform/stoa` at 
 
 ## Roadmap & Architecture Decisions
 
-- For in-progress Envoy + xDS milestones, planned features, and superseded targets (Pingora, eBPF, Wasm), see the [Roadmap](/docs/roadmap).
+- For planned features and superseded targets (Pingora, eBPF, Wasm), see the [Roadmap](/docs/roadmap).
 - For detailed architectural trade-offs and records, see the [ADR Index](/docs/architecture/adr/).
 
 ---

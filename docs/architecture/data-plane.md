@@ -1,17 +1,21 @@
 ---
 title: Data plane
 sidebar_label: Data plane
-description: "How the STOA data plane handles a request with Envoy: configuration over xDS from STOA Link, external authorization, token validation, rate limiting and policies, as decided in ADR-073 and as implemented in the repository."
+description: "How the optional Envoy integration of STOA handles a request: configuration over xDS from STOA Link, external authorization, token validation, rate limiting and policies. The STOA data plane is the STOA Gateway, in Rust."
 keywords: [data plane, Envoy, xDS, STOA Link, ext_authz, authorization, token validation, rate limiting, policies, architecture]
 ---
 
 # Data plane
 
-This document describes how the STOA data plane processes a request. STOA is a sovereign API and integration platform (iPaaS) with an MCP module; [ADR-073](./adr/adr-073-adopt-envoy-data-plane.md) decides that the data plane uses upstream Envoy, configured only over xDS by STOA Link, with STOA logic running in external services that Envoy calls. ADR-073 leaves the detailed iPaaS scope and several implementation details open.
+:::warning Envoy is an option, not the target
+The STOA data plane is the [STOA Gateway](../concepts/gateway.md), in Rust. Since 2026-12-28, Envoy is no longer the target ([ADR-073](./adr/adr-073-adopt-envoy-data-plane.md)). This page describes the opt-in Envoy integration present in the repository. "Decided" means what ADR-073 planned before that date; that work is not on the roadmap.
+:::
+
+This document describes how the opt-in Envoy integration processes a request. STOA is a sovereign API and integration platform (iPaaS) with an MCP module; [ADR-073](./adr/adr-073-adopt-envoy-data-plane.md) had decided that the data plane would use upstream Envoy, configured only over xDS by STOA Link, with STOA logic running in external services that Envoy calls. ADR-073 leaves the detailed iPaaS scope and several implementation details open.
 
 Two levels are kept apart throughout:
 
-- **Decided** — what ADR-073 and [ADR-070](./adr/adr-070-gateway-fail-closed-posture.md) fix as the target.
+- **Decided** — what ADR-073 and [ADR-070](./adr/adr-070-gateway-fail-closed-posture.md) fixed as the target before 2026-12-28.
 - **In the repository** — what the public `stoa` repository contains at a pinned revision; every code link below points to that revision.
 
 No performance figure appears here. ADR-073 states that any performance statement about the Envoy data plane will come from a benchmark run with the [ADR-049](./adr/adr-049-enterprise-ai-native-benchmark.md) methodology; figures measured on the earlier in-house gateway are not reused.
@@ -121,7 +125,7 @@ The [offline acceptance harness][o1-doc] runs the control plane's deployment rou
 
 ## Scope notes
 
-- The in-house Rust gateway is no longer the strategic data plane and enters maintenance (ADR-073 §9); its policy logic is reused behind the `ext_authz` adapter described above. Default Helm (`charts/stoa-platform`) and Docker Compose topologies still deploy `stoa-gateway` directly while topology migration and full policy parity remain in progress.
+- The Rust gateway is the STOA data plane and is in active development. Its policy logic is reused behind the `ext_authz` adapter described above. The Helm chart (`charts/stoa-platform`) and the Docker Compose files deploy `stoa-gateway` directly.
 - Third-party gateways connected through adapters ([ADR-035](./adr/adr-035-gateway-adapter-pattern.md)) do not call the STOA authorization service directly for now (ADR-073 §8).
 
 [envoy-md]: https://github.com/stoa-platform/stoa/blob/639e8b9a2217695cfc2f590e246ed9d4ce4d4913/stoa-go/cmd/stoa-connect/ENVOY.md

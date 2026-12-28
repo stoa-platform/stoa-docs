@@ -1,17 +1,21 @@
 ---
 title: Plan de données
 sidebar_label: Plan de données
-description: "Comment le plan de données STOA traite une requête avec Envoy : configuration par xDS depuis STOA Link, autorisation externe, validation des jetons, limitation de débit et politiques, telles que décidées dans l'ADR-073 et telles qu'implémentées dans le dépôt."
+description: "Comment l'intégration Envoy optionnelle de STOA traite une requête : configuration par xDS depuis STOA Link, autorisation externe, validation des jetons, limitation de débit et politiques. Le plan de données de STOA est la STOA Gateway, en Rust."
 keywords: [plan de données, Envoy, xDS, STOA Link, ext_authz, autorisation, validation des jetons, limitation de débit, politiques, architecture]
 ---
 
 # Plan de données
 
-Ce document décrit comment le plan de données STOA traite une requête. STOA est une plateforme souveraine d'API et d'intégration (iPaaS) dotée d'un module MCP ; l'[ADR-073](./adr/adr-073-adopt-envoy-data-plane.md) décide que le plan de données utilise Envoy amont, configuré uniquement par xDS par STOA Link, la logique STOA s'exécutant dans des services externes appelés par Envoy. L'ADR-073 laisse ouverts le périmètre détaillé de l'iPaaS et plusieurs détails d'implémentation.
+:::warning Envoy est une option, pas la cible
+Le plan de données de STOA est la [STOA Gateway](../concepts/gateway.md), en Rust. Depuis le 28/12/2026, Envoy n'est plus la cible ([ADR-073](./adr/adr-073-adopt-envoy-data-plane.md)). Cette page décrit l'intégration Envoy présente dans le dépôt, à activer explicitement. « Décidé » désigne ce que l'ADR-073 prévoyait avant cette date ; ces travaux ne sont pas sur la feuille de route.
+:::
+
+Ce document décrit comment l'intégration Envoy optionnelle traite une requête. STOA est une plateforme souveraine d'API et d'intégration (iPaaS) dotée d'un module MCP ; l'[ADR-073](./adr/adr-073-adopt-envoy-data-plane.md) avait décidé que le plan de données utiliserait Envoy amont, configuré uniquement par xDS par STOA Link, la logique STOA s'exécutant dans des services externes appelés par Envoy. L'ADR-073 laisse ouverts le périmètre détaillé de l'iPaaS et plusieurs détails d'implémentation.
 
 Deux niveaux sont distingués tout au long du document :
 
-- **Décidé** — ce que l'ADR-073 et l'[ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture) fixent comme cible.
+- **Décidé** — ce que l'ADR-073 et l'[ADR-070](/docs/architecture/adr/adr-070-gateway-fail-closed-posture) fixaient comme cible avant le 28/12/2026.
 - **Dans le dépôt** — ce que contient le dépôt public `stoa` à une révision épinglée ; chaque lien vers le code ci-dessous pointe vers cette révision.
 
 Aucun chiffre de performance ne figure ici. L'ADR-073 indique que toute affirmation de performance sur le plan de données Envoy viendra d'un benchmark exécuté selon la méthodologie de l'[ADR-049](./adr/adr-049-enterprise-ai-native-benchmark.md) ; les mesures réalisées sur l'ancienne passerelle maison ne sont pas reprises.
@@ -121,7 +125,7 @@ Le [harnais d'acceptation hors ligne][o1-doc] exécute le routeur de déploiemen
 
 ## Notes de périmètre
 
-- La passerelle Rust maison n'est plus le plan de données stratégique et entre en maintenance (ADR-073 §9) ; sa logique de politiques est réutilisée derrière l'adaptateur `ext_authz` décrit ci-dessus. Les topologies Helm (`charts/stoa-platform`) et Docker Compose par défaut déploient encore `stoa-gateway` directement tant que la migration de topologie et la parité complète des politiques se poursuivent.
+- La passerelle Rust est le plan de données de STOA et elle est en développement actif. Sa logique de politiques est réutilisée derrière l'adaptateur `ext_authz` décrit ci-dessus. Le chart Helm (`charts/stoa-platform`) et les fichiers Docker Compose déploient `stoa-gateway` directement.
 - Les passerelles tierces raccordées par des adaptateurs ([ADR-035](./adr/adr-035-gateway-adapter-pattern.md)) n'appellent pas directement le service d'autorisation STOA pour l'instant (ADR-073 §8).
 
 [envoy-md]: https://github.com/stoa-platform/stoa/blob/639e8b9a2217695cfc2f590e246ed9d4ce4d4913/stoa-go/cmd/stoa-connect/ENVOY.md

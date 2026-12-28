@@ -1,11 +1,11 @@
 ---
 title: Gateway Adapter Pattern
-description: How stable internal contracts isolate third-party gateway changes, and how this boundary fits the Envoy data plane decision.
+description: How stable internal contracts isolate third-party gateway changes, and how this boundary fits the optional Envoy integration.
 ---
 
 ## Purpose and audience
 
-This document explains the adapter boundary for architects and integration maintainers reviewing STOA's **Sovereign iPaaS — API & integration platform**, including its MCP module. It distinguishes the existing adapter implementations from the Envoy target architecture. The architectural basis is [ADR-035](./adr/adr-035-gateway-adapter-pattern.md) and [ADR-073](./adr/adr-073-adopt-envoy-data-plane.md); ADR-073 leaves the detailed iPaaS scope open.
+This document explains the adapter boundary for architects and integration maintainers reviewing STOA's **Sovereign iPaaS — API & integration platform**, including its MCP module. It distinguishes the existing adapter implementations from the optional Envoy integration. The architectural basis is [ADR-035](./adr/adr-035-gateway-adapter-pattern.md) and [ADR-073](./adr/adr-073-adopt-envoy-data-plane.md); ADR-073 leaves the detailed iPaaS scope open.
 
 ## Sources and scope
 
@@ -62,11 +62,11 @@ A maintenance review can follow this sequence:
 
 If a new vendor feature cannot fit the current semantics, changing only the adapter is insufficient. Treat that as a contract design change, review its callers and capability boundaries, and retain explicit unsupported behavior where appropriate. The separate Go extension interfaces and the Python default unsupported `deploy_contract` result illustrate these limits ([Go interface][go-interface], [Python interface][python-interface]).
 
-## Relationship to the Envoy decision
+## Relationship to the Envoy option
 
-Under the decision dated 2026-10-22, the STOA data plane is to use upstream Envoy. STOA logic is to run in external services, and the MCP module is to sit behind Envoy. The decided configuration path is control plane → STOA Link → xDS → Envoy; for third-party gateways, Link continues to apply desired state through each gateway's interface ([ADR-073](./adr/adr-073-adopt-envoy-data-plane.md)).
+The STOA data plane is the STOA Gateway, in Rust. Envoy is an option, no longer the target ([ADR-073](./adr/adr-073-adopt-envoy-data-plane.md)). When it is selected, the configuration path is control plane → STOA Link → xDS → Envoy. For third-party gateways, Link applies desired state through each gateway's interface.
 
-The [Go Envoy adapter](https://github.com/stoa-platform/stoa/blob/639e8b9a2217695cfc2f590e246ed9d4ce4d4913/stoa-go/internal/connect/adapters/envoy.go) publishes through the local mTLS ADS server when `STOA_GATEWAY_TYPE=envoy` is selected. Link currently builds its snapshots from the route and policy inventory it receives. In the ADR-073 target architecture, a dedicated control-plane component will translate the [Universal API Contract (UAC)](../concepts/uac.md) into xDS. See [Data Plane Architecture](./data-plane.md) for the supported scope and the remaining work.
+The [Go Envoy adapter](https://github.com/stoa-platform/stoa/blob/639e8b9a2217695cfc2f590e246ed9d4ce4d4913/stoa-go/internal/connect/adapters/envoy.go) publishes through the local mTLS ADS server when `STOA_GATEWAY_TYPE=envoy` is selected. Link currently builds its snapshots from the route and policy inventory it receives. The dedicated component that ADR-073 planned to translate the [Universal API Contract (UAC)](../concepts/uac.md) into xDS is not on the roadmap. See [Data Plane Architecture](./data-plane.md) for the supported scope.
 
 ## See also
 
