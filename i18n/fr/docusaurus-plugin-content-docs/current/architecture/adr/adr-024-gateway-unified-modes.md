@@ -25,7 +25,7 @@ La plateforme STOA souffre d'une confusion de nommage entre deux composants gate
 - `mcp-gateway/` (Python/FastAPI) — production, support du protocole MCP
 - `stoa-gateway/` (Rust/Axum) — émergent, recherche
 
-Cela génère une charge cognitive pour les contributeurs et les utilisateurs. Même le créateur du projet oublie la distinction. C'est une dette technique dès le jour 0, avant d'avoir un seul client.
+Cela génère une charge cognitive pour les contributeurs et les utilisateurs. Même le créateur du projet oublie la distinction. C'est une dette technique à corriger tôt.
 
 ### Le Problème
 
