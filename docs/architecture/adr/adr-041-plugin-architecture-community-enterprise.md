@@ -6,6 +6,10 @@ keywords: [ADR, plugin, community, enterprise, MCP, feature-flags, keychain, sec
 
 # ADR-041: Plugin Architecture — Community Core vs Enterprise Extensions
 
+:::info Amendment of 2026-10-23 (CAB-2295)
+The MCP module and mutual TLS (mTLS) are part of **Community**. The original decision of February 12, 2026 listed mTLS under Enterprise Extensions. The tables and examples below reflect the October decision. Operators choose whether to enable mTLS and configure certificates for their deployment.
+:::
+
 ## Metadata
 
 | Field | Value |
@@ -19,7 +23,7 @@ keywords: [ADR, plugin, community, enterprise, MCP, feature-flags, keychain, sec
 
 - **ADR-024**: Gateway Unified Modes — 4 deployment modes (edge-mcp, sidecar, proxy, shadow)
 - **ADR-037**: Deployment Modes Sovereign-First — Sovereign, Hybrid, SaaS tiers
-- **ADR-039**: mTLS Mutual Authentication — Enterprise-grade certificate auth
+- **ADR-039**: mTLS Mutual Authentication — Certificate authentication in Community
 - **ADR-040**: Born GitOps — Multi-environment promotion architecture
 
 ## Context
@@ -38,7 +42,7 @@ Meanwhile, the competitive landscape has shifted dramatically:
 |----------|-------------|-------------|----------------|---------------------|
 | **Kong** | [Enterprise MCP Gateway](https://konghq.com/blog/product-releases/enterprise-mcp-gateway) + [Context Mesh](https://konghq.com/company/press-room/press-release/kong-launches-context-mesh-to-connect-enterprise-data-to-ai-agents) (Feb 2026) | Community Edition (BSL for enterprise features) | Limited — no MCP in OSS | Kong-managed APIs only |
 | **Gravitee** | [4.10 MCP Proxy](https://www.gravitee.io/blog/gravitee-4.10-one-control-point-to-secure-govern-ai-agents-mcp-and-llms) + [AI Agent Management](https://www.gravitee.io/platform/ai-agent-management) (Jan 2026) | OSS (enterprise features gated) | Limited — MCP is enterprise | Gravitee-managed APIs only |
-| **STOA** | MCP Gateway (Rust, production) | Apache 2.0 (no BSL, no feature gating) | **Missing** | **Any API, any protocol** |
+| **STOA** | MCP Gateway (Rust, production) | Apache 2.0 (no BSL, no feature gating) | MCP module and mTLS | **Any API, any protocol** |
 
 ### The Insight: MCP to Everything, Not MCP to MCP
 
@@ -86,6 +90,8 @@ Enterprise features are already implemented in the codebase. They are activated 
 
 | Category | Feature | Status |
 |----------|---------|--------|
+| **Gateway** | MCP module | Included |
+| **Auth** | mTLS mutual authentication | ✅ Implemented (PR #224) |
 | **Gateway** | Proxy + routing | ✅ Implemented |
 | **Gateway** | Rate limiting | ✅ Implemented |
 | **Gateway** | API key authentication | ✅ Implemented |
@@ -108,7 +114,6 @@ Enterprise features are already implemented in the codebase. They are activated 
 
 | Category | Feature | Activation | Status |
 |----------|---------|------------|--------|
-| **Auth** | mTLS mutual authentication | Config + `--features mtls` | ✅ Implemented (PR #224) |
 | **Auth** | OIDC federation (multi-realm) | Keycloak config | ✅ Implemented |
 | **Auth** | Multi-tenant RBAC | Keycloak config | ✅ Implemented |
 | **Resilience** | Circuit breaker | Gateway config | ✅ Implemented (PR #218) |
@@ -191,9 +196,9 @@ The same user, same codebase, scales from freelance to enterprise:
 | Stage | What They Use | Cost |
 |-------|---------------|------|
 | **Day 1** — Freelance | `stoactl init` + `bridge` → REST to MCP | 0€ |
-| **Day 30** — Growing | + API keys for clients + rate limiting + monitoring | 0€ |
+| **Day 30** — Growing | + mTLS + API keys for clients + rate limiting + monitoring | 0€ |
 | **Day 90** — Scale-up | + custom domains + multi-API catalog | 0€ |
-| **Day 180** — Enterprise | + mTLS + RBAC + federation + sidecar mode + SLA | Support contract |
+| **Day 180** — Enterprise | + RBAC + federation + sidecar mode + SLA | Support contract |
 
 ### Docker Packaging
 
@@ -201,8 +206,8 @@ Two images, same Dockerfile with build args:
 
 | Image | Features Compiled | Size Target | Use Case |
 |-------|-------------------|-------------|----------|
-| `ghcr.io/stoa-platform/gateway:community` | Default (no optional features) | < 30 MB | Freelance, indie, small teams |
-| `ghcr.io/stoa-platform/gateway:enterprise` | `--all-features` (kafka, k8s, otel, mtls) | < 50 MB | Large organizations |
+| `ghcr.io/stoa-platform/gateway:community` | Community (including MCP and mTLS) | < 30 MB | Freelance, indie, small teams |
+| `ghcr.io/stoa-platform/gateway:enterprise` | Community + kafka, k8s, otel | < 50 MB | Large organizations |
 | `ghcr.io/stoa-platform/gateway:latest` | Alias for `community` | < 30 MB | Default pull |
 
 Both images are Apache 2.0. The enterprise image is not "paid" — it just includes heavier dependencies (rdkafka, k8s client, etc.) that most freelancers don't need.
