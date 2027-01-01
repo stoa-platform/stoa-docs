@@ -126,7 +126,7 @@ Lors de la traduction de la documentation STOA en français, utilisez toujours l
 |----------|----------|------------|
 | **Scope (portée)** | Scope | Granularité de permission OAuth 2.0 (ex. `stoa:read`, `stoa:write`, `stoa:admin`). |
 | **SSE (Événements envoyés par le serveur)** | SSE (Server-Sent Events) | Protocole de streaming unidirectionnel utilisé pour les connexions d'agents MCP et la synchronisation STOA Link. |
-| **STOA Link (`stoa-connect`)** | STOA Link (`stoa-connect`) | Agent Go sur site synchronisant les passerelles tierces et servant l'ADS xDS mTLS loopback à Envoy upstream ([ADR-057](/docs/architecture/adr/adr-057-product-lineup-gateway-link-connect), [ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)). |
+| **STOA Link** | STOA Link | STOA Link est l’agent installé sur site. Son binaire Go `stoa-connect` reçoit les déploiements par SSE et synchronise les passerelles tierces ([ADR-057](/docs/architecture/adr/adr-057-product-lineup-gateway-link-connect)). |
 
 ## T
 

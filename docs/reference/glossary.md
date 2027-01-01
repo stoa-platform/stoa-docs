@@ -124,7 +124,7 @@ When translating STOA documentation to French, always use the **FR Term** column
 | **Shadow Mode** | Mode shadow (observation) | Passive traffic capture mode for legacy API discovery (Rust capture scaffolding; no production mirroring yet). |
 | **Sidecar Mode** | Mode sidecar | Companion gateway mode (`STOA_GATEWAY_MODE=sidecar`) answering HTTP `POST /authz` beside a host gateway ([Companion usage](/docs/guides/companion-usage)). |
 | **SSE (Server-Sent Events)** | SSE (Événements envoyés par le serveur) | Unidirectional streaming protocol used for MCP agent connections and STOA Link control-plane sync. |
-| **STOA Link (`stoa-connect`)** | STOA Link (`stoa-connect`) | On-site Go agent that synchronizes third-party gateways and serves loopback mTLS xDS ADS to upstream Envoy ([ADR-057](/docs/architecture/adr/adr-057-product-lineup-gateway-link-connect), [ADR-073](/docs/architecture/adr/adr-073-adopt-envoy-data-plane)). |
+| **STOA Link** | STOA Link | STOA Link is the on-site agent. Its Go binary `stoa-connect` receives deployments over SSE and synchronizes third-party gateways ([ADR-057](/docs/architecture/adr/adr-057-product-lineup-gateway-link-connect)). |
 | **Subscription** | Abonnement | A link between a consumer application and an API, granting access with specific quotas. |
 
 ## T
