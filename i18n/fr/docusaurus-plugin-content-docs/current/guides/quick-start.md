@@ -12,7 +12,7 @@ description: "Préparez la stack STOA locale avec Docker Compose, renseignez cha
 Ce guide présente la **stack plateforme locale complète** de [`stoa/deploy/docker-compose`](https://github.com/stoa-platform/stoa/tree/main/deploy/docker-compose), comprenant la Console, le portail développeur, l'API du plan de contrôle, la passerelle, Keycloak et les services d'observabilité (Prometheus, Grafana, Loki, Tempo, OpenSearch). L'offre hébergée est **disponible sur demande** auprès de [notre équipe](mailto:sales@gostoa.dev).
 
 :::tip Deux parcours Docker Compose locaux
-- **Le vérificateur minimal d'accès R1 (`quickstart/`, 5 conteneurs)** teste une route protégée par JWT. Il utilise des images épinglées pour `postgres`, `keycloak`, `control-plane` et `backend`, et compile `gateway` localement. Voir le [README du vérificateur R1](https://github.com/stoa-platform/stoa/blob/main/quickstart/README.md).
+- **Le vérificateur minimal d'accès R1 (`quickstart/`, 5 conteneurs)** teste une route protégée par JWT. Il utilise des images épinglées pour `postgres`, `keycloak`, `control-plane` et `backend`, et compile `gateway` localement. **`POST /v1/tenants/{id}/apis` sur `main` n'applique pas encore de validation JWT entrante sur la passerelle.** Voir le [README du vérificateur R1](https://github.com/stoa-platform/stoa/blob/main/quickstart/README.md).
 - **La stack plateforme locale complète (`deploy/docker-compose/`, ce guide)** sélectionne **19 services**, dépendances comprises. Le fichier Compose définit **35 services** au total, dont **28 hors profils** et 7 répartis entre les profils optionnels `demo`, `monitoring-oidc`, `vault`, `federation` et `seed`.
 :::
 
@@ -59,7 +59,7 @@ timeout 300 docker compose up --wait
 
 Sur macOS, si `timeout` est absent, utilisez `gtimeout 300 docker compose up --wait` ou `perl -e 'alarm shift; exec @ARGV' 300 docker compose up --wait`.
 
-**La vérification nécessite un build local de la passerelle et un service Keycloak opérationnel.** Après un démarrage réussi, lancez `./verify.sh` dans le même terminal et le même répertoire. Conservez le même projet tout au long du parcours car le script appelle lui-même Compose. Le script n'a pas été exécuté. Il doit déclarer une route via `POST /admin/contracts` avec `inboundAuth: jwt`, vérifier les réponses `401` sans jeton, `401` avec un jeton Bearer invalide et `200` avec un jeton Keycloak valide, puis afficher `VERIFY_OK`.
+**La vérification nécessite un build local de la passerelle et un service Keycloak opérationnel.** Après un démarrage réussi, lancez `./verify.sh` dans le même terminal et le même répertoire. Conservez le même projet tout au long du parcours car le script appelle lui-même Compose. Le script n'a pas été exécuté. Il doit déclarer une route via `POST /admin/contracts` avec `inboundAuth: jwt` car `POST /v1/tenants/{id}/apis` sur `main` n'applique pas encore de validation JWT entrante sur la passerelle. Il doit ensuite vérifier les réponses `401` sans jeton, `401` avec un jeton Bearer invalide et `200` avec un jeton Keycloak valide, puis afficher `VERIFY_OK`.
 
 Arrêtez le vérificateur avec `docker compose down`. Pour un projet jetable uniquement, `docker compose down -v --remove-orphans` supprime aussi ses volumes et ses conteneurs orphelins. Après ce nettoyage, `docker compose ps -a` n'affichait plus aucun conteneur.
 
@@ -67,8 +67,8 @@ Arrêtez le vérificateur avec `docker compose down`. Pour un projet jetable uni
 
 ## Prérequis
 
-- Git, Docker et Docker Compose v2 ou version ultérieure.
-- Une machine locale dédiée à Docker. Dans le fichier Compose complet, seul Keycloak limite explicitement l'écoute à `127.0.0.1`. Vérifiez les accès réseau avant le démarrage, car 25 des 26 ports publiés n'ont pas cette restriction.
+- Git, OpenSSL, Docker et Docker Compose v2 ou version ultérieure.
+- Une machine locale dédiée à Docker. Dans le fichier Compose complet, seul Keycloak limite explicitement l'écoute à l'interface de bouclage. Avant le démarrage, liez tous les ports publiés à `127.0.0.1` dans les sections `ports` de `docker-compose.yml`.
 - Des ports hôte libres et aucun conteneur portant les noms fixes `stoa-*`. Le nom de projet Compose ne suffit pas à éviter ces conflits. Laissez les installations existantes en fonctionnement.
 - Du temps et de l'espace disque pour construire localement les images de `db-migrate`, `control-plane-api`, `control-plane-ui` (Console), `portal` et `stoa-gateway` (Rust).
 
@@ -78,7 +78,22 @@ Arrêtez le vérificateur avec `docker compose down`. Pour un projet jetable uni
 git clone https://github.com/stoa-platform/stoa.git
 cd stoa/deploy/docker-compose
 cp .env.example .env
+chmod 600 .env
 ```
+
+:::warning[Protégez l'accès à l'administration de la passerelle avant le démarrage]
+Si `GATEWAY_ADMIN_TOKEN` est absent ou vide, Compose utilise la valeur publique `local-dev-key`. Par défaut, Compose publie aussi le port de la passerelle sur les interfaces réseau externes. Toute personne ayant accès à ce port peut utiliser le jeton par défaut pour administrer la passerelle.
+
+Générez un jeton aléatoire une seule fois pour le nouveau fichier `.env`. En cas d'échec, ne démarrez pas la stack.
+
+```bash
+unset GATEWAY_ADMIN_TOKEN
+(
+  token=$(openssl rand -hex 32) &&
+    printf '\nGATEWAY_ADMIN_TOKEN=%s\n' "$token" >> .env
+)
+```
+:::
 
 Compose exige **23 variables non vides**. Parmi les variables du tableau, renseignez les 22 entrées laissées vides dans `.env.example` et ajoutez la ligne manquante `OPENSEARCH_PASSWORD` dans `.env`. Générez vos propres valeurs localement. Ne publiez et ne commitez jamais ce fichier.
 
@@ -110,7 +125,7 @@ Compose exige **23 variables non vides**. Parmi les variables du tableau, rensei
 
 Keycloak importe les realms de démonstration de la fédération au démarrage. Leurs variables sont donc obligatoires même sans le profil `federation`.
 
-Pour la connexion à Grafana via Keycloak, renseignez aussi `GRAFANA_OIDC_CLIENT_SECRET`. Le profil optionnel `monitoring-oidc` utilise `OAUTH2_PROXY_COOKIE_SECRET`. Vous pouvez définir `GATEWAY_ADMIN_TOKEN` pour administrer la passerelle. Ces variables sont facultatives pour le contrôle de configuration.
+Pour la connexion à Grafana via Keycloak, renseignez aussi `GRAFANA_OIDC_CLIENT_SECRET`. Le profil optionnel `monitoring-oidc` utilise `OAUTH2_PROXY_COOKIE_SECRET`.
 
 Vérifiez les ports hôte dans les sections `ports` de `docker-compose.yml`. Le modèle omet sept paramètres utilisés par le raccourci. Ajoutez à `.env` ceux que vous devez modifier avant la validation.
 

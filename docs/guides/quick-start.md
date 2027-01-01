@@ -12,7 +12,7 @@ description: "Prepare the local STOA stack with Docker Compose, set every requir
 This guide covers the **full local platform stack** in [`stoa/deploy/docker-compose`](https://github.com/stoa-platform/stoa/tree/main/deploy/docker-compose), including the Console, the Developer Portal, the control plane API, the gateway, Keycloak, and the observability services (Prometheus, Grafana, Loki, Tempo, OpenSearch). Hosted access is **available on request** through [our team](mailto:sales@gostoa.dev).
 
 :::tip Two local Docker Compose paths
-- **Minimal R1 Access Verifier (`quickstart/`, 5 containers)** checks a JWT-protected route. It uses pinned images for `postgres`, `keycloak`, `control-plane` and `backend`, and builds `gateway` locally. See the [R1 README](https://github.com/stoa-platform/stoa/blob/main/quickstart/README.md).
+- **Minimal R1 Access Verifier (`quickstart/`, 5 containers)** checks a JWT-protected route. It uses pinned images for `postgres`, `keycloak`, `control-plane` and `backend`, and builds `gateway` locally. **`POST /v1/tenants/{id}/apis` on `main` does not yet attach inbound JWT enforcement on the gateway.** See the [R1 README](https://github.com/stoa-platform/stoa/blob/main/quickstart/README.md).
 - **Full Local Platform Stack (`deploy/docker-compose/`, this guide)** selects **19 services** including dependencies. The Compose file defines **35 services** in total, **28 outside profiles** and 7 in the optional `demo`, `monitoring-oidc`, `vault`, `federation` and `seed` profiles.
 :::
 
@@ -59,7 +59,7 @@ timeout 300 docker compose up --wait
 
 On macOS, if `timeout` is unavailable, use `gtimeout 300 docker compose up --wait` or `perl -e 'alarm shift; exec @ARGV' 300 docker compose up --wait`.
 
-**Verification requires the local gateway build and a running Keycloak.** Once startup succeeds, run `./verify.sh` in the same shell and directory. It calls Compose internally, so keep the same project throughout. The script was not run. It should declare a route via `POST /admin/contracts` with `inboundAuth: jwt`, check for `401` without a token, `401` with an invalid Bearer token and `200` with a valid Keycloak token, then print `VERIFY_OK`.
+**Verification requires the local gateway build and a running Keycloak.** Once startup succeeds, run `./verify.sh` in the same shell and directory. It calls Compose internally, so keep the same project throughout. The script was not run. It should declare a route via `POST /admin/contracts` with `inboundAuth: jwt` because `POST /v1/tenants/{id}/apis` on `main` does not yet attach inbound JWT enforcement on the gateway. It should check for `401` without a token, `401` with an invalid Bearer token and `200` with a valid Keycloak token, then print `VERIFY_OK`.
 
 Stop the verifier with `docker compose down`. For a disposable project only, `docker compose down -v --remove-orphans` also removes its volumes and orphan containers. After that cleanup, `docker compose ps -a` listed no containers.
 
@@ -67,8 +67,8 @@ Stop the verifier with `docker compose down`. For a disposable project only, `do
 
 ## Prerequisites
 
-- Git, Docker and Docker Compose v2 or later.
-- A dedicated local Docker host. Only Keycloak binds explicitly to `127.0.0.1` in the full Compose file. Review network access before starting, as 25 of the 26 published ports have no such restriction.
+- Git, OpenSSL, Docker and Docker Compose v2 or later.
+- A dedicated local Docker host. In the full Compose file, only Keycloak explicitly binds to the loopback interface. Before starting, bind all published ports to `127.0.0.1` in the `ports` sections of `docker-compose.yml`.
 - Free host ports and no containers using the fixed `stoa-*` names. A Compose project name alone cannot prevent these conflicts. Leave existing installations running.
 - Time and disk space to build `db-migrate`, `control-plane-api`, `control-plane-ui` (Console), `portal` and `stoa-gateway` (Rust) locally.
 
@@ -78,7 +78,22 @@ Stop the verifier with `docker compose down`. For a disposable project only, `do
 git clone https://github.com/stoa-platform/stoa.git
 cd stoa/deploy/docker-compose
 cp .env.example .env
+chmod 600 .env
 ```
+
+:::warning[Secure gateway administration before startup]
+If `GATEWAY_ADMIN_TOKEN` is unset or empty, Compose uses the publicly known default `local-dev-key`. Compose also publishes the gateway port on external network interfaces by default. Anyone with network access to that port can use the default token to administer the gateway.
+
+Generate a random token once for the new `.env` file. If generation fails, do not start the stack.
+
+```bash
+unset GATEWAY_ADMIN_TOKEN
+(
+  token=$(openssl rand -hex 32) &&
+    printf '\nGATEWAY_ADMIN_TOKEN=%s\n' "$token" >> .env
+)
+```
+:::
 
 Compose requires **23 nonempty variables**. Fill in the 22 blank entries listed below that are in `.env.example` and add the missing `OPENSEARCH_PASSWORD` line to `.env`. Generate your own values locally. Never publish or commit this file.
 
@@ -110,7 +125,7 @@ Compose requires **23 nonempty variables**. Fill in the 22 blank entries listed 
 
 Keycloak imports the federation demo realms at startup, so their variables are required even without the `federation` profile.
 
-For Grafana sign-in through Keycloak, also set `GRAFANA_OIDC_CLIENT_SECRET`. The optional `monitoring-oidc` profile uses `OAUTH2_PROXY_COOKIE_SECRET`. You can set `GATEWAY_ADMIN_TOKEN` for gateway administration. These variables are optional for the configuration check.
+For Grafana sign-in through Keycloak, also set `GRAFANA_OIDC_CLIENT_SECRET`. The optional `monitoring-oidc` profile uses `OAUTH2_PROXY_COOKIE_SECRET`.
 
 Check the host ports in the `ports` sections of `docker-compose.yml`. The template omits seven settings used by the shortcut. Add any you need to change to `.env` before validation.
 
