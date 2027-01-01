@@ -275,7 +275,7 @@ Tokens must carry tenant context. Include `tenant_id` (or equivalent) as a claim
 
 ### Mistake 5: Forgetting Tenant Offboarding
 
-When a tenant churns, their configuration, tokens, and audit logs need to be purged (or archived, depending on your compliance requirements). STOA provides `stoactl tenants delete --purge` for GDPR-compliant tenant removal.
+When a tenant churns, their configuration, tokens, and audit logs need to be purged (or archived, depending on your compliance requirements). In STOA, `stoactl tenant delete` disables the tenant's policies, deletes its user group and archives the tenant. It does not purge audit logs, so plan that step separately.
 
 ## Deployment Considerations
 

@@ -131,7 +131,7 @@ Ces données alimentent directement votre SIEM ou votre système de reporting de
 
 Le [modèle de déploiement hybride](/docs/deployment/hybrid) de STOA sépare le plan de contrôle (configuration, gestion des utilisateurs) du plan de données (traitement du trafic). Les deux peuvent être déployés dans la même juridiction, ou le plan de données peut être déployé plus près de vos utilisateurs tandis que le plan de contrôle reste dans votre environnement souverain.
 
-### Traitement des logs conforme GDPR
+### Masquer les données personnelles dans les logs API
 
 Pour les organisations qui ont besoin de traiter des logs API contenant des données personnelles, STOA s'intègre avec OpenSearch et supporte les pipelines de rédaction GDPR. Les données personnelles dans les logs peuvent être automatiquement rédigées, pseudonymisées ou supprimées selon vos politiques de rétention.
 

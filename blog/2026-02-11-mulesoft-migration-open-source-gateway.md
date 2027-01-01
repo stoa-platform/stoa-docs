@@ -174,7 +174,7 @@ STOA is designed for the gateway extraction use case:
 - **MCP support** — AI agents discover migrated APIs automatically
 - **Multi-tenant isolation** — Namespace-level separation not available in Anypoint API Manager
 - **GitOps-first** — Declarative configuration in Git, not GUI-based policy management
-- **European hosting** — Self-hosted on EU infrastructure for NIS2/DORA compliance
+- **European hosting** — Self-host on EU infrastructure to control where API traffic is processed
 
 ## Next Steps
 

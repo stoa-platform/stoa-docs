@@ -357,7 +357,7 @@ spec:
     spec:
       containers:
         - name: gateway
-          image: ghcr.io/hlfh/stoa-gateway:latest
+          image: ghcr.io/stoa-platform/stoa-gateway:latest
 
           # Liveness : le processus est-il vivant ?
           livenessProbe:
